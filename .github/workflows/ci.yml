@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Route and asset types are generated, not committed.
+      - run: npx next typegen
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
