@@ -48,3 +48,12 @@ next-env.d.ts
 __pycache__
 
 chatterbox_tts.py
+# AI-agent skill folders (vendored third-party docs)
+/.agents
+/.claude
+/.windsurf
+/skills-lock.json
+
+# local scratch audio
+/*.wav
+!.env.example

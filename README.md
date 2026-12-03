@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Live Voice
 
-## Getting Started
+A multi-tenant voice cloning and text-to-speech web app. Teams upload a short voice sample, then generate natural speech in that voice. Usage is metered per character and billed through Polar.
 
-First, run the development server:
+Built as a full-stack portfolio project, with an emphasis on the unglamorous parts of shipping an AI product: tenant isolation, abuse and cost controls, safe handling of user uploads, and privacy-conscious monitoring.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Voice cloning** from a recorded or uploaded sample, with in-browser recording and duration/format validation
+- **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history
+- **Voice library**: shared system voices plus private per-organization voices
+- **Organizations and roles**: members share a workspace; only owners and admins manage billing or delete voices
+- **Metered billing**: subscription gate and per-character usage events through Polar, with a retry path for failed ingestion
+- **Themes**: Signal theme in light and dark modes
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|tRPC / REST| N[Next.js 16 app]
+  B -->|presigned PUT| R[(Cloudflare R2)]
+  N --> P[(Postgres)]
+  N -->|signed URLs| R
+  N -->|x-api-key| M[Chatterbox TTS on Modal GPU]
+  M --> R
+  N -->|usage events| L[Polar]
+  N -.->|scrubbed errors| S[Sentry]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, React 19, Cache Components) |
+| API | tRPC 11 plus route handlers for audio and uploads |
+| Auth | Better Auth with the organization plugin |
+| Database | PostgreSQL (Neon) via Prisma 7 |
+| Storage | Cloudflare R2 (S3 API) |
+| TTS | Chatterbox served from a Modal GPU container |
+| Billing | Polar (subscription plus metered usage) |
+| UI | Tailwind CSS 4, shadcn/ui on Base UI, WaveSurfer.js |
+| Monitoring | Sentry with query-string and body scrubbing |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Design decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Tenant isolation is checked on every request.** A session's `activeOrganizationId` survives the user being removed, so each tRPC procedure and route handler re-checks membership in the database (`lib/auth/membership.ts`) instead of trusting the session. Data queries are always scoped by `orgId`.
+- **Uploads never touch the app server.** The browser sends the file straight to R2 through a presigned URL whose signature includes the exact size. The server then reads the object, identifies it from its bytes (not the client's Content-Type), checks its duration, and stores it. Audio is served back with `nosniff` and a sandboxing CSP.
+- **GPU spend is bounded in layers.** Per-organization request and daily-character limits, a site-wide daily cap, a subscription check that fails closed when Polar is unreachable, and tRPC batch limits. Rate limits are a single atomic SQL upsert in Postgres (`lib/rate-limit.ts`), so they hold across serverless instances without extra infrastructure.
+- **Billing fails safe.** Usage events carry an idempotent external id. If ingestion fails, the event is persisted and replayed with `npm run retry-usage`.
+- **Monitoring avoids personal data.** Sentry is configured to drop bodies, cookies and query strings, and Session Replay masks text and blocks media. Typed text never goes in page URLs.
+- **Security headers** (HSTS, frame denial, `nosniff`, a locked-down CSP baseline, and a report-only full CSP) are generated in `lib/security-headers.ts` and unit tested.
 
-## Learn More
+## Getting started
 
-To learn more about Next.js, take a look at the following resources:
+Requires Node 20+, a Postgres database, and accounts for the services above (Cloudflare R2, Polar sandbox, and a deployed Chatterbox endpoint).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values
+npx prisma migrate deploy
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open http://localhost:3000.
 
-## Deploy on Vercel
+### Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Generate the Prisma client and build |
+| `npm test` | Run unit tests (`node:test` via `tsx`) |
+| `npm run lint` | Lint |
+| `npm run sync-api` | Regenerate TTS API types from its OpenAPI schema |
+| `npm run retry-usage` | Replay billing events that failed to reach Polar |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+System voices are seeded with `npx prisma db seed` from sample files in `scripts/system-voices/` (not committed).
+
+## Project layout
+
+```
+app/            Routes: dashboard, auth, onboarding, API route handlers
+components/     Layout, theme and shadcn/ui components
+lib/            Auth, rate limits, billing, storage, security helpers
+trpc/           Routers and server/client setup
+prisma/         Schema and migrations
+scripts/        Seeding, usage retry, API type sync
+tests/          Unit tests
+```
+
+## Status and known gaps
+
+This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, a recorded voice-consent step, data deletion and retention tooling, and end-to-end tests. Fixed-window rate limits allow short bursts at window edges.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

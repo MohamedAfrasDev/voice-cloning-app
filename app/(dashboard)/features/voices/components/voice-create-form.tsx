@@ -37,7 +37,7 @@ import z, { int } from "zod";
 import {
   VOICE_CATEGORIES,
   VOICE_CATEGORY_LABELS,
-} from "../data/voice-categories";
+} from "../../data/voice-categories";
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import { VoiceCategory } from "@/generated/prisma/enums";
 import {
