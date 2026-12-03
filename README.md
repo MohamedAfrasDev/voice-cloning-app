@@ -1,5 +1,7 @@
 # Live Voice
 
+[![CI](https://github.com/MohamedAfrasDev/voice-cloning-app/actions/workflows/ci.yml/badge.svg)](https://github.com/MohamedAfrasDev/voice-cloning-app/actions/workflows/ci.yml)
+
 A multi-tenant voice cloning and text-to-speech web app. Teams upload a short voice sample, then generate natural speech in that voice. Usage is metered per character and billed through Polar.
 
 Built as a full-stack portfolio project, with an emphasis on the unglamorous parts of shipping an AI product: tenant isolation, abuse and cost controls, safe handling of user uploads, and privacy-conscious monitoring.
@@ -67,8 +69,9 @@ Open http://localhost:3000.
 |---|---|
 | `npm run dev` | Start the dev server |
 | `npm run build` | Generate the Prisma client and build |
-| `npm test` | Run unit tests (`node:test` via `tsx`) |
-| `npm run lint` | Lint |
+| `npm test` | Unit tests (`node:test` via `tsx`) |
+| `npm run test:db` | Tests that need Postgres (rate limits, membership, voice cap). Set `TEST_DATABASE_URL` to a **local** database with migrations applied; skipped otherwise |
+| `npm run lint` / `npm run typecheck` | Lint and type-check |
 | `npm run sync-api` | Regenerate TTS API types from its OpenAPI schema |
 | `npm run retry-usage` | Replay billing events that failed to reach Polar |
 
@@ -83,12 +86,17 @@ lib/            Auth, rate limits, billing, storage, security helpers
 trpc/           Routers and server/client setup
 prisma/         Schema and migrations
 scripts/        Seeding, usage retry, API type sync
-tests/          Unit tests
+tests/          Unit tests; tests/db has the Postgres-backed ones
+.github/        CI workflow and Dependabot config
 ```
+
+## Continuous integration
+
+Every pull request runs lint, typecheck, unit tests and a production build, plus a second job that applies the migrations to a throwaway Postgres 16 and runs the database tests. A dependency audit reports without blocking while known findings in the `shadcn` tooling chain are resolved.
 
 ## Status and known gaps
 
-This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, a recorded voice-consent step, data deletion and retention tooling, and end-to-end tests. Fixed-window rate limits allow short bursts at window edges.
+This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, a recorded voice-consent step, data deletion and retention tooling, and end-to-end tests. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
 
 ## License
 
