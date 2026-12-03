@@ -8,7 +8,9 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "test:db": "tsx --test --test-concurrency=1 tests/db/*.test.ts",
     "sync-api": "tsx scripts/sync-api.ts",
     "retry-usage": "tsx scripts/retry-usage-events.ts"
   },
@@ -72,6 +74,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "openapi-typescript": "^7.13.0",
+    "picomatch": "^4.0.7",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
