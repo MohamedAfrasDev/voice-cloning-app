@@ -28,7 +28,6 @@ import {
 } from "@/components/ui/sidebar";
 import Logo from "@/public/logo.svg";
 import { OrgSwitcher } from "@/app/auth/org-switcher";
-import { Skeleton } from "skullet/react";
 import { UsageContainer } from "@/app/(dashboard)/features/billing/components/usage-container";
 import { useState } from "react";
 import VoiceCreateDialog from "@/app/(dashboard)/features/voices/components/voice-create-dialog";

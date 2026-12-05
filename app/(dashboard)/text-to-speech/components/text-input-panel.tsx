@@ -1,11 +1,10 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { InputGroupTextarea } from "@/components/ui/input-group";
 import { useTypedAppFormContext } from "@/hooks/use-app-form";
 import { Coins } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 import { ttsFormOptions } from "./text-to-speech-form";
 import { useStore } from "@tanstack/react-form";
 import GenerateButton from "./generate-button";
@@ -19,7 +18,6 @@ const TextInputPanel = () => {
 
   const text = useStore(form.store, (s) => s.values.text);
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
-  const isValid = useStore(form.store, (s) => s.isValid);
   return (
     <div className="flex min-h-0 flex-1 flex-col p-5">
       <div className="relative min-h-0 flex-1">

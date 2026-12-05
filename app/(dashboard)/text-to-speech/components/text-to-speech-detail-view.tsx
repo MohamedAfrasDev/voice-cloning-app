@@ -1,14 +1,12 @@
 "use client";
 import React from "react";
 import TextInputPanel from "./text-input-panel";
-import VoicePreviewPlaceholder from "./voice-preview-placeholder";
 import SettingsPanel from "./settings-panel";
 import TextToSpeechForm, {
-  defaultTTSValue,
   TTSFormValues,
 } from "./text-to-speech-form";
 import { useTRPC } from "@/trpc/client";
-import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQueries } from "@tanstack/react-query";
 import { TTSVoicesProvider } from "../contexts/tts-voices-context";
 import { VoicePreviewPanel } from "./voice-preview-panel";
 import { VoicePreviewMobile } from "./voice-preview-mobile";

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { VoiceAvatar } from "@/components/voicer-avatar/voice-avatar";
 import { Download, Pause, Play, Redo, Undo } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useWaveSurfer } from "../hooks/use-wavesurfer";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
