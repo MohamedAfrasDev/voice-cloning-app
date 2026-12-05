@@ -15,7 +15,22 @@ export function newUser(label: string) {
 
 type User = ReturnType<typeof newUser>;
 
+let nextClient = 1;
+
+/**
+ * Better Auth rate-limits auth routes per client IP. Every test browser acts
+ * as its own client, as separate visitors would, instead of sharing one
+ * address and tripping the limit.
+ */
+export async function assignClientAddress(page: Page) {
+  const n = nextClient++;
+  await page.context().setExtraHTTPHeaders({
+    "x-forwarded-for": `10.20.${Math.floor(n / 250)}.${(n % 250) + 1}`,
+  });
+}
+
 export async function signUp(page: Page, user: User) {
+  await assignClientAddress(page);
   await page.goto("/sign-up");
   await page.locator("#name").fill(user.name);
   await page.locator("#email").fill(user.email);

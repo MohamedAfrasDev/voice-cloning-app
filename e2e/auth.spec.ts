@@ -39,8 +39,10 @@ test.describe("account lifecycle", () => {
     await createWorkspace(page, user);
 
     await page.goto("/settings");
-    await expect(page.getByText(user.email)).toBeVisible();
-    await expect(page.getByText(user.workspace)).toBeVisible();
+    // The sidebar repeats these, so look only inside the Account section.
+    const account = page.getByRole("region", { name: "Account" });
+    await expect(account.getByText(user.email)).toBeVisible();
+    await expect(account.getByText(user.workspace)).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/sign-in$/);

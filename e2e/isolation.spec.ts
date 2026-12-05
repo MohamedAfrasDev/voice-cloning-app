@@ -24,7 +24,8 @@ test("one account never sees another account's workspace", async ({
 
   await createWorkspace(bobPage, bob);
   await bobPage.goto("/settings");
-  await expect(bobPage.getByText(bob.workspace)).toBeVisible();
+  const account = bobPage.getByRole("region", { name: "Account" });
+  await expect(account.getByText(bob.workspace)).toBeVisible();
   await expect(bobPage.getByText(alice.workspace)).toHaveCount(0);
   await expect(bobPage.getByText(alice.email)).toHaveCount(0);
 
