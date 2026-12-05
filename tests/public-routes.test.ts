@@ -10,6 +10,7 @@ test("sign-in, legal pages and the auth API are public", () => {
     "/privacy",
     "/welcome",
     "/api/auth/sign-in/email",
+    "/api/cron/retry-usage",
     "/monitoring",
   ]) {
     assert.ok(isPublicPath(path), path);
@@ -22,6 +23,7 @@ test("only whole path segments match, not look-alike prefixes", () => {
     "/privacy2",
     "/sign-in-as/someone",
     "/api/authority",
+    "/api/cron-admin",
     "/monitoring-private",
   ]) {
     assert.ok(!isPublicPath(path), path);

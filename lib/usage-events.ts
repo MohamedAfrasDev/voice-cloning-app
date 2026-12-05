@@ -54,13 +54,18 @@ export async function recordUsage(usage: GenerationUsage) {
 
 export async function retryPendingUsageEvents({
   orgId: onlyOrgId,
-}: { orgId?: string } = {}) {
+  limit,
+}: {
+  orgId?: string;
+  /** Most events to attempt in this call; unlimited when omitted. */
+  limit?: number;
+} = {}) {
   let sent = 0;
   let failed = 0;
   let lastError: unknown;
   let cursor = "";
 
-  while (true) {
+  while (limit === undefined || sent + failed < limit) {
     // Page by id so events that keep failing don't block the ones after them.
     const batch = await prisma.pendingUsageEvent.findMany({
       where: {
@@ -68,7 +73,10 @@ export async function retryPendingUsageEvents({
         ...(onlyOrgId ? { orgId: onlyOrgId } : {}),
       },
       orderBy: { generationId: "asc" },
-      take: RETRY_BATCH_SIZE,
+      take:
+        limit === undefined
+          ? RETRY_BATCH_SIZE
+          : Math.min(RETRY_BATCH_SIZE, limit - sent - failed),
     });
 
     if (batch.length === 0) break;

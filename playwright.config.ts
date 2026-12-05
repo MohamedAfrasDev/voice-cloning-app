@@ -38,6 +38,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0123456789",
       BETTER_AUTH_URL: baseURL,
       APP_URL: baseURL,
+      CRON_SECRET: "e2e-only-cron-secret-e2e-only-cron-secret",
       // Present only to satisfy env validation; the suite never calls these.
       POLAR_SERVER: "sandbox",
       POLAR_ACCESS_TOKEN: "e2e-unused",
