@@ -29,7 +29,7 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
 - **Data deletion**: owners and admins delete voices and generations; owners delete a workspace (stored audio removed, subscription cancelled); anyone deletes their account
 - **Voice library**: shared system voices plus private per-organization voices
 - **Organizations and roles**: members share a workspace; only owners and admins manage billing or delete voices
-- **Metered billing**: subscription gate and per-character usage events through Polar, with a retry path for failed ingestion
+- **Metered billing**: subscription gate and per-character usage events through Polar, with an automatic retry for failed ingestion
 - **Themes**: Signal theme in light and dark modes
 
 ## Architecture
@@ -63,7 +63,7 @@ flowchart LR
 - **Tenant isolation is checked on every request.** A session's `activeOrganizationId` survives the user being removed, so each tRPC procedure and route handler re-checks membership in the database (`lib/auth/membership.ts`) instead of trusting the session. Data queries are always scoped by `orgId`.
 - **Uploads never touch the app server.** The browser sends the file straight to R2 through a presigned URL whose signature includes the exact size. The server then reads the object, identifies it from its bytes (not the client's Content-Type), checks its duration, and stores it. Audio is served back with `nosniff` and a sandboxing CSP.
 - **GPU spend is bounded in layers.** Per-organization request and daily-character limits, a site-wide daily cap, a subscription check that fails closed when Polar is unreachable, and tRPC batch limits. Rate limits are a single atomic SQL upsert in Postgres (`lib/rate-limit.ts`), so they hold across serverless instances without extra infrastructure.
-- **Billing fails safe.** Usage events carry an idempotent external id. If ingestion fails, the event is persisted and replayed with `npm run retry-usage`.
+- **Billing fails safe.** Usage events carry an idempotent external id. If ingestion fails, the event is persisted and replayed automatically: a scheduled GitHub Actions workflow calls a secret-protected endpoint every 30 minutes (Vercel's Hobby plan only allows a daily cron). `npm run retry-usage` does the same by hand.
 - **Monitoring avoids personal data.** Sentry is configured to drop bodies, cookies and query strings, and Session Replay masks text and blocks media. Typed text never goes in page URLs.
 - **Security headers** (HSTS, frame denial, `nosniff`, a locked-down CSP baseline, and a report-only full CSP) are generated in `lib/security-headers.ts` and unit tested.
 

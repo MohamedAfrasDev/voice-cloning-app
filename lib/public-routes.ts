@@ -6,6 +6,8 @@ const PUBLIC_PATHS = [
   "/terms",
   "/privacy",
   "/api/auth",
+  // Scheduled jobs carry no session; each route checks its own shared secret.
+  "/api/cron",
   "/monitoring",
 ];
 
