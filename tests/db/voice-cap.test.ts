@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { MAX_CUSTOM_VOICES_PER_ORG } from "@/lib/limits";
-import { loadPrisma, skip } from "./helpers";
+import { loadPrisma, makeFixtures, skip } from "./helpers";
 
 describe("createVoiceWithinCap", { skip }, () => {
   let prisma: Awaited<ReturnType<typeof loadPrisma>>;
   let create: typeof import("@/lib/voices").createVoiceWithinCap;
 
-  const orgIds: string[] = [];
+  let fixtures: ReturnType<typeof makeFixtures>;
 
   async function orgWithVoices(count: number) {
-    const orgId = randomUUID();
-    orgIds.push(orgId);
+    const orgId = await fixtures.org();
     await prisma.voice.createMany({
       data: Array.from({ length: count }, (_, i) => ({
         name: `voice ${i}`,
@@ -31,11 +29,13 @@ describe("createVoiceWithinCap", { skip }, () => {
 
   before(async () => {
     prisma = await loadPrisma();
+    fixtures = makeFixtures(prisma);
     ({ createVoiceWithinCap: create } = await import("@/lib/voices"));
   });
 
   after(async () => {
-    await prisma.voice.deleteMany({ where: { orgId: { in: orgIds } } });
+    // Voices go with their organization.
+    await fixtures.cleanup();
     await prisma.$disconnect();
   });
 

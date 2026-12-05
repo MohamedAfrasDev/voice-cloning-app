@@ -82,16 +82,40 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it">
         <p>
-          Until you delete it. Deleting a voice removes its record and its
-          stored sample. Generation history and accounts cannot yet be deleted
-          from the app; ask through the contact link and we will remove them.
+          Until you delete it. From Settings, workspace owners and admins can
+          delete voices and generations, owners can delete a workspace, and
+          anyone can delete their account.
+        </p>
+        <ul>
+          <li>
+            Deleting a voice or a generation removes its record and its stored
+            audio.
+          </li>
+          <li>
+            Deleting a workspace removes its voices, generations and stored
+            audio, cancels its subscription and anonymizes its billing
+            customer.
+          </li>
+          <li>
+            Deleting your account removes it, and any workspace where you are
+            the only member. You cannot delete an account that is the only
+            owner of a workspace with other members until another owner is
+            named or the workspace is deleted.
+          </li>
+          <li>
+            Voices you created in a shared workspace stay with that workspace.
+            Their consent record keeps only an anonymous user id.
+          </li>
+        </ul>
+        <p>
+          Providers may keep copies for a short time, for example in backups.
           Billing records may be kept as the law requires.
         </p>
       </LegalSection>
 
       <LegalSection title="Your choices">
         <p>
-          You can ask for a copy of your data, a correction, or deletion. If you
+          You can delete your data yourself as described above, or ask for a copy of it or a correction. If you
           are in a region with data protection rights such as the GDPR, those
           rights apply. Withdrawing consent for a voice means deleting it.
         </p>
