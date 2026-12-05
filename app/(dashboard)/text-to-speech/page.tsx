@@ -4,7 +4,6 @@ import Loading from "./loading";
 import TextToSpeechLayout from "./components/text-to-speech-layout";
 import TextToSpeechView from "./components/text-to-speech-view";
 import { HydrateClient, prefetch, trpc } from "@/trpc/server";
-import { generateId } from "better-auth";
 
 export const metadata: Metadata = { title: "Text to Speech" };
 

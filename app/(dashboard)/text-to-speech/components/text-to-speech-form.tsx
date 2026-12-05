@@ -66,7 +66,7 @@ const TextToSpeechForm = ({
           temperature: value.temperature,
           topP: value.topP,
           topK: value.topK,
-          repitionPenalty: value.repetitionPenalty,
+          repetitionPenalty: value.repetitionPenalty,
         });
 
         toast.success("Audio generated successfully!");

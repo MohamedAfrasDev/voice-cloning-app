@@ -4,12 +4,11 @@ import {
   createTRPCOptionsProxy,
   TRPCQueryOptions,
 } from "@trpc/tanstack-react-query";
-import { createTRPCClient, httpLink } from "@trpc/client";
 import { cache } from "react";
 import { connection } from "next/server";
 import { createTRPCContext } from "./init";
 import { makeQueryClient } from "./query-client";
-import { AppRouter, appRouter } from "./routers/_apps";
+import { appRouter } from "./routers/_apps";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 // IMPORTANT: Create a stable getter for the query client that

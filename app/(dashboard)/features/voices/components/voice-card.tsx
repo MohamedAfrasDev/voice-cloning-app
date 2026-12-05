@@ -1,7 +1,6 @@
 import { VoiceAvatar } from "@/components/voicer-avatar/voice-avatar";
 import { AppRouter } from "@/trpc/routers/_apps";
 import { inferRouterOutputs } from "@trpc/server";
-import { VoicesLayout } from "../views/voices-layout";
 import { VOICE_CATEGORY_LABELS } from "../../data/voice-categories";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";

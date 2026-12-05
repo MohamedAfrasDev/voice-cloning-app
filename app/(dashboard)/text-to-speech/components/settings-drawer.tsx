@@ -1,19 +1,16 @@
 "use client";
 
-import { HistoryIcon, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import SettingsPanelHistory from "./settings-panel-history";
-import SettingsPanel from "./settings-panel";
 import SettingsPanelSettings from "./settings-panel-settings";
 
 interface SettingsDrawerProps {
