@@ -8,6 +8,7 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
 
 ## Features
 
+- **Landing page**: signed-out visitors see it at `/` (served from `/welcome` by a proxy rewrite); signed-in users get the dashboard at the same address
 - **Voice cloning** from a recorded or uploaded sample, with in-browser recording and duration/format validation
 - **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history
 - **Voice library**: shared system voices plus private per-organization voices

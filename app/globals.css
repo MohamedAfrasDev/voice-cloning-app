@@ -153,3 +153,24 @@
     @apply font-sans;
   }
 }
+/* Landing page: the hero waveform breathes. Off for people who ask for less motion. */
+@keyframes landing-bar {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.72);
+  }
+}
+
+.landing-bar {
+  transform-origin: center;
+  animation: landing-bar 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-bar {
+    animation: none;
+  }
+}
