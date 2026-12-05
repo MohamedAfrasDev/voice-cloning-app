@@ -13,6 +13,7 @@ const valid = () => ({
   name: "Narrator",
   category: "GENERAL",
   language: "en-US",
+  consent: true,
 });
 
 test("accepts a well-formed voice and trims the name", () => {
@@ -50,6 +51,14 @@ test("rejects unknown categories and malformed language tags", () => {
 
   for (const language of ["en", "en-US", "zh-Hans-CN", "pt_BR"]) {
     assert.ok(createVoiceSchema.safeParse({ ...valid(), language }).success);
+  }
+});
+
+test("a voice can't be created without confirmed consent", () => {
+  assert.ok(!createVoiceSchema.safeParse({ ...valid(), consent: false }).success);
+
+  for (const consent of [undefined, "true", 1, null]) {
+    assert.ok(!createVoiceSchema.safeParse({ ...valid(), consent }).success);
   }
 });
 

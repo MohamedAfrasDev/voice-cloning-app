@@ -21,3 +21,46 @@ export async function loadPrisma() {
 
   return (await import("@/lib/db/prisma")).prisma;
 }
+
+/** Creates users, organizations and memberships, and removes them afterwards. */
+export function makeFixtures(prisma: Awaited<ReturnType<typeof loadPrisma>>) {
+  const userIds: string[] = [];
+  const orgIds: string[] = [];
+
+  return {
+    async user() {
+      const id = crypto.randomUUID();
+      userIds.push(id);
+      await prisma.user.create({
+        data: { id, name: "Test", email: `${id}@example.test` },
+      });
+      return id;
+    },
+
+    async org(name = "Org") {
+      const id = crypto.randomUUID();
+      orgIds.push(id);
+      await prisma.organization.create({
+        data: { id, name, slug: id, createdAt: new Date() },
+      });
+      return id;
+    },
+
+    member(userId: string, organizationId: string, role: string) {
+      return prisma.member.create({
+        data: {
+          id: crypto.randomUUID(),
+          userId,
+          organizationId,
+          role,
+          createdAt: new Date(),
+        },
+      });
+    },
+
+    async cleanup() {
+      await prisma.organization.deleteMany({ where: { id: { in: orgIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    },
+  };
+}

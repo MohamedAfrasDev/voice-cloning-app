@@ -1,10 +1,11 @@
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
-import { createTRPCRouter, orgProcedure } from "../init";
+import { createTRPCRouter, orgAdminProcedure, orgProcedure } from "../init";
+import { isOrgAdmin } from "@/lib/auth/roles";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { chatterbox } from "@/lib/chatterbox-client";
-import { uploadAudio } from "@/lib/r2";
+import { deleteAudio, uploadAudio } from "@/lib/r2";
 import { recordUsage } from "@/lib/usage-events";
 import { after } from "next/server";
 import { hasActiveSubscription } from "@/lib/billing";
@@ -31,6 +32,7 @@ export const generationsRouter = createTRPCRouter({
       return {
         ...generation,
         audioUrl: `/api/audio/${generation.id}`,
+        canDelete: isOrgAdmin(ctx.roles),
       };
     }),
 
@@ -44,8 +46,36 @@ export const generationsRouter = createTRPCRouter({
       },
     });
 
-    return generation;
+    const canDelete = isOrgAdmin(ctx.roles);
+
+    return generation.map((g) => ({ ...g, canDelete }));
   }),
+
+  delete: orgAdminProcedure
+    .input(z.object({ id: z.string().max(64) }))
+    .mutation(async ({ ctx, input }) => {
+      const generation = await prisma.generation.findFirst({
+        where: { id: input.id, orgId: ctx.orgId },
+        select: { id: true, r2ObjectKey: true },
+      });
+
+      if (!generation) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      await prisma.generation.delete({ where: { id: generation.id } });
+
+      if (generation.r2ObjectKey) {
+        // Best-effort cleanup: the DB row is already gone.
+        await deleteAudio(generation.r2ObjectKey).catch((err) =>
+          Sentry.captureException(err, {
+            tags: { area: "generation-delete-r2" },
+          }),
+        );
+      }
+
+      return { success: true };
+    }),
 
   create: orgProcedure
     .input(
