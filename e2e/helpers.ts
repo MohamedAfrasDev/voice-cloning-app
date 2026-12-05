@@ -30,13 +30,52 @@ export async function assignClientAddress(page: Page) {
   });
 }
 
-export async function signUp(page: Page, user: User) {
+const MAIL = "http://localhost:3101";
+
+type Sent = { to: string; subject: string; text: string };
+
+/** Emails the app sent to an address whose subject contains `subject`. */
+export async function sentEmails(to: string, subject: string) {
+  const response = await fetch(`${MAIL}/outbox?to=${encodeURIComponent(to)}`);
+  const all = (await response.json()) as Sent[];
+  return all.filter((m) => m.subject.includes(subject));
+}
+
+/** The link in the newest matching email, waiting for it to arrive. */
+export async function linkFromEmail(
+  to: string,
+  subject: string,
+  { count = 1 }: { count?: number } = {},
+) {
+  await expect
+    .poll(async () => (await sentEmails(to, subject)).length, {
+      message: `waiting for "${subject}" email to ${to}`,
+    })
+    .toBeGreaterThanOrEqual(count);
+
+  const [latest] = (await sentEmails(to, subject)).slice(-1);
+  const link = latest.text.match(/https?:\/\/\S+/)?.[0];
+  if (!link) throw new Error("No link in the email");
+  return link;
+}
+
+/** Creates the account and stops at "check your email". */
+export async function signUpUnverified(page: Page, user: User) {
   await assignClientAddress(page);
   await page.goto("/sign-up");
   await page.locator("#name").fill(user.name);
   await page.locator("#email").fill(user.email);
   await page.locator("#password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your email" }),
+  ).toBeVisible();
+}
+
+/** Creates the account and follows the verification link, as a person would. */
+export async function signUp(page: Page, user: User) {
+  await signUpUnverified(page, user);
+  await page.goto(await linkFromEmail(user.email, "Verify your email"));
   await expect(page).toHaveURL(/\/onboarding/);
 }
 

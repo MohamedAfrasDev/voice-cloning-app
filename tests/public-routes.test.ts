@@ -6,6 +6,8 @@ test("sign-in, legal pages and the auth API are public", () => {
   for (const path of [
     "/sign-in",
     "/sign-up",
+    "/forgot-password",
+    "/reset-password",
     "/terms",
     "/privacy",
     "/welcome",

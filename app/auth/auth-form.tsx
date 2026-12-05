@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,12 +10,14 @@ import {
   EyeOff,
   Loader2,
   Lock,
+  MailCheck,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthShell } from "@/app/auth/auth-shell";
 import { authClient } from "@/lib/auth/client";
 import Logo from "@/public/logo.svg";
 
@@ -71,6 +73,10 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Set when the next step is in the person's inbox, not on this page.
+  const [verifyEmail, setVerifyEmail] = useState<string>();
+  const [resent, setResent] = useState<"idle" | "sending" | "sent">("idle");
+  const justReset = useSearchParams().get("reset") === "1";
   const isSignIn = mode === "sign-in";
   const copy = COPY[mode];
 
@@ -93,16 +99,33 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     const name = String(form.get("name") ?? "").trim();
 
     try {
-      const { error } = isSignIn
-        ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({
-            email,
-            password,
-            name: name || email.split("@")[0],
-          });
-      if (error) {
-        setError(error.message ?? "Something went wrong");
-        return;
+      if (isSignIn) {
+        const { error } = await authClient.signIn.email({ email, password });
+        if (error) {
+          if (error.code === "EMAIL_NOT_VERIFIED") {
+            // Signing in sent a fresh link; the next step is the inbox.
+            setVerifyEmail(email);
+            return;
+          }
+          setError(error.message ?? "Something went wrong");
+          return;
+        }
+      } else {
+        const { data, error } = await authClient.signUp.email({
+          email,
+          password,
+          name: name || email.split("@")[0],
+        });
+        if (error) {
+          setError(error.message ?? "Something went wrong");
+          return;
+        }
+        // No session means the email has to be verified first. The same
+        // answer comes back for an address that already has an account.
+        if (!data?.token) {
+          setVerifyEmail(email);
+          return;
+        }
       }
       router.push("/");
       router.refresh();
@@ -111,6 +134,57 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     } finally {
       setPending(false);
     }
+  }
+
+  async function resend(email: string) {
+    setResent("sending");
+    try {
+      await authClient.sendVerificationEmail({ email, callbackURL: "/" });
+    } finally {
+      setResent("sent");
+    }
+  }
+
+  if (verifyEmail) {
+    return (
+      <AuthShell title="Check your email">
+        <div className="space-y-4 rounded-xl border bg-card p-5 text-center">
+          <MailCheck className="mx-auto size-8 text-primary" />
+          <p className="text-sm text-muted-foreground">
+            We sent a verification link to{" "}
+            <span className="font-medium text-foreground">{verifyEmail}</span>.
+            Open it to finish setting up your account. The link works for one
+            hour.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={resent !== "idle"}
+            onClick={() => resend(verifyEmail)}
+          >
+            {resent === "sent"
+              ? "Sent again"
+              : resent === "sending"
+                ? "Sending..."
+                : "Send the link again"}
+          </Button>
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setVerifyEmail(undefined);
+                setResent("idle");
+                setMode("sign-in");
+                window.history.replaceState(null, "", "/sign-in");
+              }}
+              className="text-sm font-medium underline-offset-4 hover:underline"
+            >
+              Back to sign in
+            </button>
+          </div>
+        </div>
+      </AuthShell>
+    );
   }
 
   return (
@@ -232,9 +306,19 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium">
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-medium">
+                  Password
+                </label>
+                {isSignIn && (
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <div className="relative">
                 <Input
                   id="password"
@@ -262,6 +346,15 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
                 </button>
               </div>
             </div>
+
+            {justReset && isSignIn && !error && (
+              <p
+                role="status"
+                className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
+              >
+                Password updated. Sign in with your new password.
+              </p>
+            )}
 
             {error && (
               <div

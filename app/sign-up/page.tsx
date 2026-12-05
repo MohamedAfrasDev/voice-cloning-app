@@ -1,5 +1,11 @@
+import { Suspense } from "react";
 import { AuthForm } from "@/app/auth/auth-form";
 
 export default function SignUpPage() {
-  return <AuthForm mode="sign-up" />;
+  // The form reads a flag from the address bar.
+  return (
+    <Suspense>
+      <AuthForm mode="sign-up" />
+    </Suspense>
+  );
 }

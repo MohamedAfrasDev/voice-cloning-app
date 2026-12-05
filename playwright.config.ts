@@ -25,7 +25,14 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
+  webServer: [
+    {
+      // Records outgoing email so tests can follow verification and reset links.
+      command: "node e2e/fake-mail-server.mjs",
+      url: "http://localhost:3101/outbox",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
     command: process.env.CI
       ? `npx next start --port ${PORT}`
       : `npx next dev --port ${PORT}`,
@@ -49,6 +56,11 @@ export default defineConfig({
       R2_SECRET_ACCESS_KEY: "e2e-unused",
       CHATTERBOX_API_URL: "http://localhost:9",
       CHATTERBOX_API_KEY: "e2e-unused",
+      // Email goes to the local stand-in, which turns verification on.
+      RESEND_API_KEY: "e2e-unused",
+      EMAIL_FROM: "Live Voice <noreply@example.test>",
+      RESEND_API_URL: "http://localhost:3101",
     },
-  },
+    },
+  ],
 });

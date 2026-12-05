@@ -28,6 +28,7 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
 - **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history
 - **Data deletion**: owners and admins delete voices and generations; owners delete a workspace (stored audio removed, subscription cancelled); anyone deletes their account
 - **Voice library**: shared system voices plus private per-organization voices
+- **Account security**: email verification before first sign-in and self-service password reset by email (through Resend), single-use one-hour links, and every other session ended on a reset. Optional: with no email provider configured the app signs people in as before
 - **Organizations and roles**: members share a workspace; only owners and admins manage billing or delete voices
 - **Metered billing**: subscription gate and per-character usage events through Polar, with an automatic retry for failed ingestion
 - **Themes**: Signal theme in light and dark modes
@@ -113,7 +114,7 @@ Every pull request runs lint, typecheck, unit tests and a production build, plus
 
 ## Status and known gaps
 
-This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, automatic retention periods and an audit log, and end-to-end tests. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
+This is a portfolio project, not a hardened production service. Not yet implemented: MFA, automatic retention periods and an audit log. Auth rate limits (Better Auth's) are held in memory, so on serverless they apply per instance. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
 
 ## License
 
