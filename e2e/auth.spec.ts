@@ -54,6 +54,10 @@ test.describe("account lifecycle", () => {
     await page.locator("#email").fill(user.email);
     await page.locator("#password").fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
+
+    // A new session has no active workspace yet, so it asks which to open.
+    await expect(page).toHaveURL(/\/onboarding/);
+    await page.getByRole("button", { name: user.workspace }).click();
     await expect(page.getByRole("heading", { name: user.name })).toBeVisible();
   });
 
@@ -85,7 +89,9 @@ test.describe("account lifecycle", () => {
     // Too short a name is refused before anything is created.
     await page.getByLabel("Workspace name").fill("x");
     await page.getByRole("button", { name: "Create workspace" }).click();
-    await expect(page.getByRole("alert")).toContainText("at least 2");
+    await expect(
+      page.getByRole("alert").filter({ hasText: "at least 2" }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/onboarding/);
   });
 });

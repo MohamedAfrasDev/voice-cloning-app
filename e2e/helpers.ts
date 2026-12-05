@@ -15,7 +15,8 @@ export function newUser(label: string) {
 
 type User = ReturnType<typeof newUser>;
 
-let nextClient = 1;
+// Random start: a restarted worker must not reuse addresses already counted.
+let nextClient = Math.floor(Math.random() * 60_000);
 
 /**
  * Better Auth rate-limits auth routes per client IP. Every test browser acts
@@ -25,7 +26,7 @@ let nextClient = 1;
 export async function assignClientAddress(page: Page) {
   const n = nextClient++;
   await page.context().setExtraHTTPHeaders({
-    "x-forwarded-for": `10.20.${Math.floor(n / 250)}.${(n % 250) + 1}`,
+    "x-forwarded-for": `10.${Math.floor(n / 62_500) + 1}.${Math.floor(n / 250) % 250}.${(n % 250) + 1}`,
   });
 }
 
