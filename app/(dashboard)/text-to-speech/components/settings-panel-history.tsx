@@ -5,6 +5,7 @@ import { AudioLines, AudioWaveform, Clock } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { formatDistanceToNow } from "date-fns";
+import { DeleteGenerationButton } from "./delete-generation-button";
 
 const SettingsPanelHistory = () => {
   const trpc = useTRPC();
@@ -42,32 +43,40 @@ const SettingsPanelHistory = () => {
   return (
     <div>
       {generations.map((generation) => (
-        <Link
-          href={`/text-to-speech/${generation.id}`}
-          key={generation.id}
-          className="flex items-center gap-3 rounded-lg p-3
-      text-left transition-colors hover:bg-muted"
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="truncate text-sm font-medium text-foreground">
-              {generation.text}
-            </p>
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <VoiceAvatar
-                seed={generation.id ?? generation.voiceName}
-                name={generation.voiceName}
-                className="shrink-0"
-              />
-              <span>{generation.voiceName}</span>
-              <span>&middot;</span>
-              <span>
-                {formatDistanceToNow(new Date(generation.createdAt), {
-                  addSuffix: true,
-                })}
-              </span>
+        <div key={generation.id} className="group relative">
+          <Link
+            href={`/text-to-speech/${generation.id}`}
+            className={`flex items-center gap-3 rounded-lg p-3
+      text-left transition-colors hover:bg-muted ${generation.canDelete ? "pr-12" : ""}`}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <p className="truncate text-sm font-medium text-foreground">
+                {generation.text}
+              </p>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <VoiceAvatar
+                  seed={generation.id ?? generation.voiceName}
+                  name={generation.voiceName}
+                  className="shrink-0"
+                />
+                <span>{generation.voiceName}</span>
+                <span>&middot;</span>
+                <span>
+                  {formatDistanceToNow(new Date(generation.createdAt), {
+                    addSuffix: true,
+                  })}
+                </span>
+              </div>
             </div>
-          </div>
-        </Link>
+          </Link>
+
+          {generation.canDelete && (
+            <DeleteGenerationButton
+              id={generation.id}
+              className="absolute right-2 top-1/2 -translate-y-1/2 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+            />
+          )}
+        </div>
       ))}
     </div>
   );

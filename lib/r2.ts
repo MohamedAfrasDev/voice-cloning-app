@@ -3,6 +3,8 @@ import {
   PutObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
   NoSuchKey,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -95,4 +97,46 @@ export async function readUpload(key: string, maxBytes: number) {
     if (err instanceof NoSuchKey) return "missing" as const;
     throw err;
   }
+}
+
+// Only whole-organization folders, e.g. "voices/orgs/<id>/". A slip that left
+// the id empty would otherwise match every organization's files.
+const ORG_PREFIX = /^[a-z]+\/orgs\/[^/]+\/$/;
+
+/** Deletes every object under an organization's folder. Throws on any failure. */
+export async function deleteOrgPrefix(prefix: string): Promise<void> {
+  if (!ORG_PREFIX.test(prefix)) {
+    throw new Error(`Refusing to delete an unexpected prefix: ${prefix}`);
+  }
+
+  let continuationToken: string | undefined;
+
+  do {
+    const page = await r2.send(
+      new ListObjectsV2Command({
+        Bucket: env.R2_BUCKET_NAME,
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+
+    const objects = (page.Contents ?? []).flatMap((o) =>
+      o.Key ? [{ Key: o.Key }] : [],
+    );
+
+    if (objects.length > 0) {
+      const result = await r2.send(
+        new DeleteObjectsCommand({
+          Bucket: env.R2_BUCKET_NAME,
+          Delete: { Objects: objects, Quiet: true },
+        }),
+      );
+
+      if (result.Errors?.length) {
+        throw new Error(`Failed to delete ${result.Errors.length} stored file(s)`);
+      }
+    }
+
+    continuationToken = page.NextContinuationToken;
+  } while (continuationToken);
 }

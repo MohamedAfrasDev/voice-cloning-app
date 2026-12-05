@@ -27,6 +27,10 @@ export const createVoiceSchema = z.object({
     .max(35)
     .regex(/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/, "Invalid language"),
   description: z.string().max(MAX_VOICE_DESCRIPTION_LENGTH).nullish(),
+  // Only `true` passes: the person must confirm they may clone this voice.
+  consent: z.literal(true, {
+    error: "Confirm you have permission to clone this voice",
+  }),
 });
 
 /** Where an upload waits until it has been validated. Never served. */

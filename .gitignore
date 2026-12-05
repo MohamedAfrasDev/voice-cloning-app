@@ -57,3 +57,7 @@ chatterbox_tts.py
 # local scratch audio
 /*.wav
 !.env.example
+
+# playwright
+/test-results/
+/playwright-report/
