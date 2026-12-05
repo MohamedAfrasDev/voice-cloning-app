@@ -17,9 +17,9 @@ type User = ReturnType<typeof newUser>;
 
 export async function signUp(page: Page, user: User) {
   await page.goto("/sign-up");
-  await page.getByLabel("Name", { exact: true }).fill(user.name);
-  await page.getByLabel("Email", { exact: true }).fill(user.email);
-  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.locator("#name").fill(user.name);
+  await page.locator("#email").fill(user.email);
+  await page.locator("#password").fill(user.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding/);
 }

@@ -49,8 +49,8 @@ test.describe("account lifecycle", () => {
     await page.goto("/settings");
     await expect(page).toHaveURL(/\/sign-in$/);
 
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
-    await page.getByLabel("Password", { exact: true }).fill(user.password);
+    await page.locator("#email").fill(user.email);
+    await page.locator("#password").fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("heading", { name: user.name })).toBeVisible();
   });
@@ -63,8 +63,8 @@ test.describe("account lifecycle", () => {
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
 
-    await page.getByLabel("Email", { exact: true }).fill(user.email);
-    await page.getByLabel("Password", { exact: true }).fill("not-the-password");
+    await page.locator("#email").fill(user.email);
+    await page.locator("#password").fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page.getByText(/invalid/i)).toBeVisible();
