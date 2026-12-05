@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -48,6 +49,8 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
+import Link from "next/link";
+import { VOICE_CONSENT_STATEMENT } from "@/lib/legal";
 import { useAudioPlayback } from "@/hooks/use-audio-playback";
 import { formatFileSize } from "@/lib/utils";
 import { VoiceRecorder } from "./voice-recorder";
@@ -74,6 +77,7 @@ const voiceCreateFormSchema = z.object({
   category: z.string().min(1, "A category is required"),
   language: z.string().min(1, "A language is required"),
   description: z.string(),
+  consent: z.boolean().refine((v) => v, "Confirm you have permission to clone this voice"),
 });
 
 function FileDropzone({
@@ -245,12 +249,14 @@ export function VoiceCreateForm({
       category,
       language,
       description,
+      consent,
     }: {
       name: string;
       file: File;
       category: string;
       language: string;
       description?: string;
+      consent: boolean;
     }) => {
       const { uploadId } = await uploadFile(file);
 
@@ -260,6 +266,7 @@ export function VoiceCreateForm({
         category,
         language,
         description,
+        consent,
       });
     },
   });
@@ -271,6 +278,7 @@ export function VoiceCreateForm({
       category: "GENERAL" as string,
       language: "en-US",
       description: "",
+      consent: false,
     },
     validators: {
       onSubmit: voiceCreateFormSchema,
@@ -283,6 +291,7 @@ export function VoiceCreateForm({
           category: value.category,
           language: value.language,
           description: value.description || undefined,
+          consent: value.consent,
         });
 
         toast.success("Voice created successfully!");
@@ -479,6 +488,54 @@ export function VoiceCreateForm({
 
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </div>
+              </Field>
+            );
+          }}
+        </form.Field>
+
+        <form.Field name="consent">
+          {(field) => {
+            const isInvalid =
+              field.state.meta.isTouched && !field.state.meta.isValid;
+
+            return (
+              <Field data-invalid={isInvalid}>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id={field.name}
+                    checked={field.state.value}
+                    onCheckedChange={(checked) => {
+                      field.handleChange(checked === true);
+                      field.handleBlur();
+                    }}
+                    aria-invalid={isInvalid}
+                    className="mt-0.5"
+                  />
+                  <label
+                    htmlFor={field.name}
+                    className="text-sm leading-snug text-muted-foreground"
+                  >
+                    {VOICE_CONSENT_STATEMENT} I agree to the{" "}
+                    <Link
+                      href="/terms"
+                      target="_blank"
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      Terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy"
+                      target="_blank"
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </label>
+                </div>
+
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             );
           }}

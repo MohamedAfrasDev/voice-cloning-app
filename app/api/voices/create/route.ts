@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { MAX_CUSTOM_VOICES_PER_ORG, RATE_LIMITS } from "@/lib/limits";
 import { inspectAudio } from "@/lib/audio-type";
 import { prisma } from "@/lib/db/prisma";
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
 
   if (access.error) return access.error;
 
-  const { orgId } = access;
+  const { orgId, userId } = access;
 
   const validation = createVoiceSchema.safeParse(
     await request.json().catch(() => null),
@@ -40,7 +41,12 @@ export async function POST(request: Request) {
   const pendingKey = pendingUploadKey(orgId, validation.data.uploadId);
 
   try {
-    return await createFromUpload(orgId, pendingKey, validation.data);
+    return await createFromUpload(
+      orgId,
+      userId,
+      pendingKey,
+      validation.data,
+    );
   } finally {
     // Whatever the outcome, the next attempt uploads again.
     await deleteAudio(pendingKey).catch((err) =>
@@ -53,6 +59,7 @@ export async function POST(request: Request) {
 
 async function createFromUpload(
   orgId: string,
+  userId: string,
   pendingKey: string,
   { name, category, language, description }: CreateVoiceInput,
 ) {
@@ -132,6 +139,10 @@ async function createFromUpload(
       description,
       category,
       language,
+      // The schema only accepts a confirmed consent, so reaching here means it.
+      consentAt: new Date(),
+      consentUserId: userId,
+      consentVersion: LEGAL_VERSION,
     });
 
     if (!voice) {
