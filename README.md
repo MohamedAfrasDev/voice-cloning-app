@@ -8,8 +8,10 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
 
 ## Features
 
+- **Landing page**: signed-out visitors see it at `/` (served from `/welcome` by a proxy rewrite); signed-in users get the dashboard at the same address
 - **Voice cloning** from a recorded or uploaded sample, with in-browser recording and duration/format validation
 - **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history
+- **Data deletion**: owners and admins delete voices and generations; owners delete a workspace (stored audio removed, subscription cancelled); anyone deletes their account
 - **Voice library**: shared system voices plus private per-organization voices
 - **Organizations and roles**: members share a workspace; only owners and admins manage billing or delete voices
 - **Metered billing**: subscription gate and per-character usage events through Polar, with a retry path for failed ingestion
@@ -96,7 +98,7 @@ Every pull request runs lint, typecheck, unit tests and a production build, plus
 
 ## Status and known gaps
 
-This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, a recorded voice-consent step, data deletion and retention tooling, and end-to-end tests. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
+This is a portfolio project, not a hardened production service. Not yet implemented: email verification and password reset, MFA, automatic retention periods and an audit log, and end-to-end tests. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
 
 ## License
 
