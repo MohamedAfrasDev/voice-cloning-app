@@ -1,5 +1,6 @@
 // Pages and endpoints reachable without a session.
 const PUBLIC_PATHS = [
+  "/welcome",
   "/sign-in",
   "/sign-up",
   "/terms",
@@ -13,4 +14,12 @@ export function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
+}
+
+/**
+ * Signed-out visitors to the home page see the landing page, at the same
+ * address. Signed-in users keep the dashboard.
+ */
+export function landingRewrite(pathname: string, hasSession: boolean) {
+  return !hasSession && pathname === "/" ? "/welcome" : null;
 }
