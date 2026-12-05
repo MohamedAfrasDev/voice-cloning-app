@@ -150,6 +150,13 @@ model Voice {
   variant     VoiceVariant
   r2ObjectKey String?
 
+  // Who confirmed they may clone this voice, when, and under which version of
+  // the Terms. Null for system voices and for voices created before consent
+  // was recorded.
+  consentAt      DateTime?
+  consentUserId  String?
+  consentVersion String?
+
   generations Generation[]
 
   createdAt DateTime @default(now())
