@@ -62,6 +62,7 @@ export default function PrivacyPage() {
           </li>
           <li>Payments (Polar): subscription and usage billing.</li>
           <li>Error monitoring (Sentry): error reports as described above.</li>
+          <li>Email delivery (Resend): your email address and the content of account emails, such as verification and password reset links.</li>
           <li>Application hosting: serves the app and processes requests.</li>
         </ul>
         <p>

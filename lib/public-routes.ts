@@ -3,6 +3,8 @@ const PUBLIC_PATHS = [
   "/welcome",
   "/sign-in",
   "/sign-up",
+  "/forgot-password",
+  "/reset-password",
   "/terms",
   "/privacy",
   "/api/auth",
