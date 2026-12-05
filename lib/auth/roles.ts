@@ -8,3 +8,7 @@ export function parseRoles(role: string) {
 export function isOrgAdmin(roles: string[]) {
   return roles.some((r) => ADMIN_ROLES.includes(r));
 }
+
+export function isOrgOwner(roles: string[]) {
+  return roles.includes("owner");
+}
