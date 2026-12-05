@@ -6,6 +6,21 @@ A multi-tenant voice cloning and text-to-speech web app. Teams upload a short vo
 
 Built as a full-stack portfolio project, with an emphasis on the unglamorous parts of shipping an AI product: tenant isolation, abuse and cost controls, safe handling of user uploads, and privacy-conscious monitoring.
 
+![A short tour: sign in, pick a workspace, write text, browse voices, settings](assets/readme/demo.gif)
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/readme/landing.png" alt="Landing page"><br><sub>Landing page, with consent built into the pitch</sub></td>
+    <td width="50%"><img src="assets/readme/studio.png" alt="Text-to-speech studio"><br><sub>Text-to-speech studio with voice and style controls</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/readme/voices.png" alt="Voice library"><br><sub>Voice library: built-in and private team voices</sub></td>
+    <td width="50%"><img src="assets/readme/settings.png" alt="Settings with danger zone"><br><sub>Settings, including workspace and account deletion</sub></td>
+  </tr>
+</table>
+
+<sub>Screens captured from a production build with a throwaway demo account, since deleted. Generating speech needs a live TTS service and a subscription, so the tour stops short of it.</sub>
+
 ## Features
 
 - **Landing page**: signed-out visitors see it at `/` (served from `/welcome` by a proxy rewrite); signed-in users get the dashboard at the same address
