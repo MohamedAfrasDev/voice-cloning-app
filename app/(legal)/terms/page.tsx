@@ -106,9 +106,10 @@ export default function TermsPage() {
 
       <LegalSection title="8. Ending your use">
         <p>
-          You can stop using the service at any time and delete your voices.
-          Removing a whole account or generation history is not self-serve yet;
-          ask through the contact link below.
+          You can stop using the service at any time. From Settings, owners and
+          admins can delete voices and generations, owners can delete a
+          workspace, and anyone can delete their account. Deleting is
+          permanent.
         </p>
       </LegalSection>
 
