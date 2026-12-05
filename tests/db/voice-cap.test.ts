@@ -70,4 +70,26 @@ describe("createVoiceWithinCap", { skip }, () => {
 
     assert.ok(await newVoice(orgId));
   });
+
+  test("stores who confirmed consent, when, and under which terms", async () => {
+    const orgId = await orgWithVoices(0);
+    const consentAt = new Date();
+
+    const voice = await create({
+      name: "consented",
+      variant: "CUSTOM",
+      orgId,
+      consentAt,
+      consentUserId: "user-1",
+      consentVersion: "2026-12-03",
+    });
+
+    assert.ok(voice);
+    const saved = await prisma.voice.findUniqueOrThrow({
+      where: { id: voice.id },
+    });
+    assert.equal(saved.consentAt?.getTime(), consentAt.getTime());
+    assert.equal(saved.consentUserId, "user-1");
+    assert.equal(saved.consentVersion, "2026-12-03");
+  });
 });
