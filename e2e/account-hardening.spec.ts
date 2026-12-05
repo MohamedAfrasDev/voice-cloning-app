@@ -66,7 +66,12 @@ test.describe("password reset", () => {
     const pageB = await deviceB.newPage();
     await assignClientAddress(pageB);
     await pageB.goto("/sign-in");
-    await pageB.getByRole("link", { name: "Forgot password?" }).click();
+    // Opened directly: during a client-side navigation both pages briefly
+    // exist and share field ids.
+    await expect(
+      pageB.getByRole("link", { name: "Forgot password?" }),
+    ).toHaveAttribute("href", "/forgot-password");
+    await pageB.goto("/forgot-password");
     await pageB.locator("#email").fill(user.email);
     await pageB.getByRole("button", { name: "Send reset link" }).click();
     await expect(
