@@ -91,7 +91,9 @@ test.describe("password reset", () => {
     await pageB.locator("#email").fill(user.email);
     await pageB.locator("#password").fill(user.password);
     await pageB.getByRole("button", { name: "Sign in" }).click();
-    await expect(pageB.getByRole("alert")).toContainText(/invalid/i);
+    await expect(
+      pageB.getByRole("alert").filter({ hasText: /invalid/i }),
+    ).toBeVisible();
 
     await pageB.locator("#password").fill(NEW_PASSWORD);
     await pageB.getByRole("button", { name: "Sign in" }).click();
@@ -134,7 +136,9 @@ test.describe("password reset", () => {
     await page.goto("/reset-password?token=not-a-real-token");
     await page.locator("#new-password").fill(NEW_PASSWORD);
     await page.getByRole("button", { name: "Save new password" }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(
+      page.getByRole("alert").filter({ hasText: /invalid|expired/i }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/reset-password/);
   });
 });
