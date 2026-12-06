@@ -65,8 +65,21 @@ jobs:
       - run: npm ci
       - name: Apply migrations
         run: npx prisma migrate deploy
-      # Runs the unit and database tests together and fails below the floor.
-      - run: npm run test:coverage
+      # Runs the unit and database tests together and fails below the floor
+      # (set just under the current numbers: raise it as coverage grows). The
+      # table goes to the run's summary too.
+      - name: Test with coverage
+        shell: bash
+        run: npm run test:coverage 2>&1 | tee coverage.log
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo '### Coverage (lib/ and trpc/)'
+            echo '```'
+            sed -n '/start of coverage report/,/end of coverage report/p' coverage.log | sed 's/^# //'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: End-to-end tests
