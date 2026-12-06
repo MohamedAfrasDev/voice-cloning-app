@@ -97,7 +97,7 @@ test.describe("password reset", () => {
 
     await pageB.locator("#password").fill(NEW_PASSWORD);
     await pageB.getByRole("button", { name: "Sign in" }).click();
-    await expect(pageB).toHaveURL(/\/onboarding/);
+    await expect(pageB.getByRole("heading", { name: user.name })).toBeVisible();
 
     // The first device was signed out by the reset.
     await pageA.goto("/settings");

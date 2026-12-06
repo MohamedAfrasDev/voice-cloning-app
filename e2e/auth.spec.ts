@@ -55,9 +55,45 @@ test.describe("account lifecycle", () => {
     await page.locator("#password").fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    // A new session has no active workspace yet, so it asks which to open.
+    // One workspace, so there is nothing to choose: straight into it.
+    await expect(page.getByRole("heading", { name: user.name })).toBeVisible();
+    await expect(page).not.toHaveURL(/\/onboarding/);
+  });
+
+  test("asks which workspace to open only when there is more than one", async ({
+    page,
+  }) => {
+    const user = newUser("twospaces");
+    const second = `${user.workspace} Two`;
+
+    await signUp(page, user);
+    await createWorkspace(page, user);
+
+    await page.goto("/onboarding?new=1");
+    await page.locator("#org-name").fill(second);
+    await page.getByRole("button", { name: "Create workspace" }).click();
+    await expect(page.getByRole("heading", { name: user.name })).toBeVisible();
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+
+    await page.locator("#email").fill(user.email);
+    await page.locator("#password").fill(user.password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+
     await expect(page).toHaveURL(/\/onboarding/);
-    await page.getByRole("button", { name: user.workspace }).click();
+    await expect(
+      page.getByRole("heading", { name: "Choose a workspace" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: user.workspace, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: second, exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: second, exact: true }).click();
     await expect(page.getByRole("heading", { name: user.name })).toBeVisible();
   });
 
