@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:db": "tsx --test --test-concurrency=1 tests/db/*.test.ts",
+    "test:coverage": "tsx --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-include=\"trpc/**\" --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=60 tests/*.test.ts tests/db/*.test.ts",
     "sync-api": "tsx scripts/sync-api.ts",
     "retry-usage": "tsx scripts/retry-usage-events.ts"
   },
