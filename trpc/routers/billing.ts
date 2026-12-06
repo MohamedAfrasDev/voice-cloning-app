@@ -8,6 +8,7 @@ import {
   type CheckoutClient,
 } from "@/lib/billing-core";
 import { polar } from "@/lib/polar";
+import { AUDIT_ACTIONS } from "@/lib/audit";
 import { env } from "@/lib/env";
 
 export interface BillingRouterDeps {
@@ -33,6 +34,8 @@ export function createBillingRouter({
         successUrl,
       });
 
+      await ctx.audit({ action: AUDIT_ACTIONS.checkoutStarted });
+
       return { checkoutUrl };
     }),
     createPortalSession: orgAdminProcedure.mutation(async ({ ctx }) => {
@@ -46,6 +49,8 @@ export function createBillingRouter({
           message: "Failed to create customer portal session",
         });
       }
+
+      await ctx.audit({ action: AUDIT_ACTIONS.portalOpened });
 
       return { checkoutUrl: result.customer_portal_url };
     }),

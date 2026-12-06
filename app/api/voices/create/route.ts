@@ -3,6 +3,7 @@ import { LEGAL_VERSION } from "@/lib/legal";
 import { MAX_CUSTOM_VOICES_PER_ORG, RATE_LIMITS } from "@/lib/limits";
 import { inspectAudio } from "@/lib/audio-type";
 import { prisma } from "@/lib/db/prisma";
+import { AUDIT_ACTIONS, clientIp, recordAudit } from "@/lib/audit";
 import { deleteAudio, readUpload, uploadAudio } from "@/lib/r2";
 import * as Sentry from "@sentry/nextjs";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
       userId,
       pendingKey,
       validation.data,
+      clientIp(request.headers),
     );
   } finally {
     // Whatever the outcome, the next attempt uploads again.
@@ -62,6 +64,7 @@ async function createFromUpload(
   userId: string,
   pendingKey: string,
   { name, category, language, description }: CreateVoiceInput,
+  ip: string | null,
 ) {
   let upload: Awaited<ReturnType<typeof readUpload>>;
 
@@ -172,6 +175,15 @@ async function createFromUpload(
       data: {
         r2ObjectKey,
       },
+    });
+
+    await recordAudit({
+      orgId,
+      actorUserId: userId,
+      action: AUDIT_ACTIONS.voiceCreated,
+      targetType: "voice",
+      targetId: voice.id,
+      ip,
     });
   } catch (err) {
     Sentry.captureException(err, {

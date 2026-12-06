@@ -7,7 +7,8 @@ import { ThemePicker } from "@/components/theme/theme-picker";
 import PageHeader from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMemberRoles } from "@/lib/auth/membership";
-import { isOrgOwner } from "@/lib/auth/roles";
+import { isOrgAdmin, isOrgOwner } from "@/lib/auth/roles";
+import Link from "next/link";
 import { DangerZone } from "./danger-zone";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -44,6 +45,10 @@ export default function SettingsPage() {
           </h2>
           <ThemePicker />
         </section>
+
+        <Suspense fallback={null}>
+          <ActivityLink />
+        </Suspense>
 
         <section
           aria-labelledby="danger-heading"
@@ -127,4 +132,36 @@ async function DangerZoneSection() {
   }
 
   return <DangerZone workspace={workspace} />;
+}
+
+// Owners and admins can review what changed in the workspace.
+async function ActivityLink() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const orgId = session?.session.activeOrganizationId;
+  const roles =
+    session && orgId ? await getMemberRoles(session.user.id, orgId) : null;
+  if (!roles || !isOrgAdmin(roles)) return null;
+
+  return (
+    <section
+      aria-labelledby="activity-heading"
+      className="rounded-xl border bg-card"
+    >
+      <h2 id="activity-heading" className="border-b p-4 font-semibold">
+        Activity
+      </h2>
+      <div className="flex items-center justify-between gap-4 p-4">
+        <p className="text-sm text-muted-foreground">
+          See who added members, changed roles, created or deleted voices, and
+          started billing.
+        </p>
+        <Link
+          href="/settings/activity"
+          className="shrink-0 text-sm font-medium text-primary-text underline-offset-4 hover:underline"
+        >
+          View activity
+        </Link>
+      </div>
+    </section>
+  );
 }

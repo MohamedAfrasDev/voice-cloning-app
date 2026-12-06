@@ -7,6 +7,7 @@ import { organization } from "better-auth/plugins";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
 import { authRateLimit } from "@/lib/auth/rate-limits";
+import { AUDIT_ACTIONS, clientIp, recordAudit } from "@/lib/audit";
 import { onlyOrganizationId } from "@/lib/auth/default-organization";
 import { planAccountDeletion } from "@/lib/data-deletion";
 import { isEmailConfigured, sendEmail, type Email } from "@/lib/email";
@@ -44,6 +45,34 @@ async function sendInBackground(email: Email) {
   } catch {
     await task;
   }
+}
+
+/**
+ * Records a workspace change made through Better Auth. The hooks don't say who
+ * made the change, so the person is read from the request that triggered it;
+ * outside a request there is nobody to name.
+ */
+async function auditMemberChange(event: {
+  orgId: string;
+  action: Parameters<typeof recordAudit>[0]["action"];
+  targetType: string;
+  targetId: string;
+  metadata?: Record<string, string>;
+}) {
+  let actorUserId: string | null = null;
+  let ip: string | null = null;
+
+  try {
+    const { headers } = await import("next/headers");
+    const requestHeaders = await headers();
+    actorUserId =
+      (await auth.api.getSession({ headers: requestHeaders }))?.user.id ?? null;
+    ip = clientIp(requestHeaders);
+  } catch {
+    // Not inside a request.
+  }
+
+  await recordAudit({ ...event, actorUserId, ip });
 }
 
 // Verification is enforced only when mail can actually be sent.
@@ -126,6 +155,37 @@ export const auth = betterAuth({
         // Voices, generations and members go with the organization row.
         beforeDeleteOrganization: ({ organization }) =>
           cleanUpOrganization(organization.id),
+        afterAddMember: ({ member, organization }) =>
+          auditMemberChange({
+            orgId: organization.id,
+            action: AUDIT_ACTIONS.memberAdded,
+            targetType: "user",
+            targetId: member.userId,
+            metadata: { role: member.role },
+          }),
+        afterRemoveMember: ({ member, organization }) =>
+          auditMemberChange({
+            orgId: organization.id,
+            action: AUDIT_ACTIONS.memberRemoved,
+            targetType: "user",
+            targetId: member.userId,
+          }),
+        afterUpdateMemberRole: ({ member, previousRole, organization }) =>
+          auditMemberChange({
+            orgId: organization.id,
+            action: AUDIT_ACTIONS.memberRoleChanged,
+            targetType: "user",
+            targetId: member.userId,
+            metadata: { from: previousRole, to: member.role },
+          }),
+        afterCreateInvitation: ({ invitation, organization }) =>
+          auditMemberChange({
+            orgId: organization.id,
+            action: AUDIT_ACTIONS.invitationCreated,
+            targetType: "invitation",
+            targetId: invitation.id,
+            metadata: { role: invitation.role },
+          }),
       },
     }),
     nextCookies(),

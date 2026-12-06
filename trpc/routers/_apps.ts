@@ -2,6 +2,7 @@ import { createTRPCRouter } from "../init";
 import { voiceRouter } from "./voices";
 import { generationsRouter } from "./generations";
 import { billingRouter } from "./billing";
+import { auditRouter } from "./audit";
 
 /** The routers are passed in so tests can swap the one that calls Polar. */
 export function createAppRouter(routers: { billing: typeof billingRouter }) {
@@ -9,6 +10,7 @@ export function createAppRouter(routers: { billing: typeof billingRouter }) {
     voices: voiceRouter,
     generations: generationsRouter,
     billing: routers.billing,
+    audit: auditRouter,
   });
 }
 

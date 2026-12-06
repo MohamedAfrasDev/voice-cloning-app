@@ -24,6 +24,9 @@ type Caller = {
     delete(input: { id: string }): Promise<unknown>;
     create(input: { text: string; voiceId: string }): Promise<unknown>;
   };
+  audit: {
+    list(input: { cursor?: string }): Promise<unknown>;
+  };
   billing: {
     getStatus(): Promise<unknown>;
     createCheckout(): Promise<unknown>;
@@ -59,6 +62,10 @@ const PROCEDURES: Record<
   "generations.create": {
     access: "org",
     call: (c) => c.generations.create({ text: "", voiceId: "v" }),
+  },
+  "audit.list": {
+    access: "admin",
+    call: (c) => c.audit.list({ cursor: "x".repeat(100) }),
   },
   "billing.getStatus": { access: "org", call: (c) => c.billing.getStatus() },
   "billing.createCheckout": {

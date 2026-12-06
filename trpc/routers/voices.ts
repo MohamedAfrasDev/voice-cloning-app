@@ -5,6 +5,7 @@ import { isOrgAdmin } from "@/lib/auth/roles";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { deleteAudio } from "@/lib/r2";
+import { AUDIT_ACTIONS } from "@/lib/audit";
 export const voiceRouter = createTRPCRouter({
   getAll: orgProcedure
     .input(
@@ -77,6 +78,11 @@ export const voiceRouter = createTRPCRouter({
       }
 
       await prisma.voice.delete({ where: { id: voice.id } });
+      await ctx.audit({
+        action: AUDIT_ACTIONS.voiceDeleted,
+        targetType: "voice",
+        targetId: voice.id,
+      });
 
       if (voice.r2ObjectKey) {
         // Best-effort cleanup: the DB row is already gone.

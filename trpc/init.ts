@@ -2,6 +2,7 @@ import type { auth } from "@/lib/auth/server";
 import { getMemberRoles } from "@/lib/auth/membership";
 import { isOrgAdmin } from "@/lib/auth/roles";
 import { maskInternalError } from "@/lib/trpc-error";
+import { recordAudit, clientIp, type AuditInput } from "@/lib/audit";
 import * as Sentry from "@sentry/nextjs";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { cache } from "react";
@@ -12,6 +13,8 @@ type Session = Awaited<ReturnType<typeof auth.api.getSession>>;
 export type TRPCContext = {
   /** The signed-in session, or null. Tests supply their own. */
   getSession: () => Promise<Session>;
+  /** The caller's address, for the audit log. Tests may leave it out. */
+  getIp?: () => Promise<string | null>;
 };
 
 // Loaded when a request needs it, so tests of the procedures below don't
@@ -24,11 +27,16 @@ async function getRequestSession() {
   return auth.api.getSession({ headers: await headers() });
 }
 
+async function getRequestIp() {
+  const { headers } = await import("next/headers");
+  return clientIp(await headers());
+}
+
 export const createTRPCContext = cache(async (): Promise<TRPCContext> => {
   /**
    * @see: https://trpc.io/docs/server/context
    */
-  return { getSession: getRequestSession };
+  return { getSession: getRequestSession, getIp: getRequestIp };
 });
 
 // Avoid exporting the entire t-object
@@ -85,11 +93,26 @@ export const orgProcedure = authProcedure.use(async ({ ctx, next }) => {
     });
   }
 
+  const { orgId, userId } = ctx;
+
   return next({
     ctx: {
       ...ctx,
-      orgId: ctx.orgId,
+      orgId,
       roles,
+      /** Records an action in this workspace's log. Never throws. */
+      audit: async (
+        event: Pick<
+          AuditInput,
+          "action" | "targetType" | "targetId" | "metadata"
+        >,
+      ) =>
+        recordAudit({
+          ...event,
+          orgId,
+          actorUserId: userId,
+          ip: await ctx.getIp?.().catch(() => null),
+        }),
     },
   });
 });
