@@ -147,7 +147,7 @@ export function VoiceRecorder({
   return (
     <div
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border px-6 py-10",
+        "flex cursor-pointer bg-card flex-col items-center justify-center gap-4 overflow-hidden rounded-sm border border-muted-foreground/10 shadow-md shadow-muted-foreground/5 px-6 py-10",
         isInvalid && "border-destructive",
       )}
     >
@@ -163,12 +163,7 @@ export function VoiceRecorder({
           Click record to start capturing audio
         </p>
       </div>
-      <Button
-        type="button"
-        variant={"outline"}
-        size={"sm"}
-        onClick={startRecording}
-      >
+      <Button type="button" variant={"outline"} onClick={startRecording}>
         <Mic className="size-3.5" />
         Record
       </Button>
