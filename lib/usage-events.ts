@@ -39,6 +39,11 @@ export async function recordUsage(
   try {
     await ingestUsage(usage);
   } catch (ingestError) {
+    // Also in the host's logs, with the status when Polar sent one.
+    const status = (ingestError as { statusCode?: number } | null)?.statusCode;
+    console.error(
+      `[usage] Polar ingestion failed${status ? ` (${status})` : ""}: ${ingestError instanceof Error ? ingestError.message : ingestError}`,
+    );
     Sentry.captureException(ingestError, {
       tags: { area: "usage-ingestion" },
       extra: { generationId: usage.generationId },
