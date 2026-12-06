@@ -12,7 +12,10 @@ import { env } from "./env";
 
 const r2 = new S3Client({
   region: "auto",
-  endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  endpoint:
+    env.R2_ENDPOINT ?? `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  // A local stand-in has no bucket subdomains.
+  forcePathStyle: !!env.R2_ENDPOINT,
   // Otherwise presigned upload URLs demand a checksum the browser can't supply.
   requestChecksumCalculation: "WHEN_REQUIRED",
   credentials: {
