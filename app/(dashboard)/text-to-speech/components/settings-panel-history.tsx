@@ -36,7 +36,8 @@ const SettingsPanelHistory = () => {
           No generations yet
         </p>
         <p className="max-w-48 text-center text-xs text-muted-foreground">
-          Generate some audio and it will appear here
+          Generate some audio and it will appear here. Generations are removed
+          after 90 days.
         </p>
       </div>
     );
@@ -81,6 +82,9 @@ const SettingsPanelHistory = () => {
           )}
         </div>
       ))}
+      <p className="p-3 text-center text-xs text-muted-foreground">
+        Generations are removed after 90 days.
+      </p>
     </div>
   );
 };

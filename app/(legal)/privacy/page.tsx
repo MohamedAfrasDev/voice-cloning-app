@@ -23,8 +23,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Voice samples:</strong> the audio you upload or record, with
             the name, category, language and description you give it, and a
-            record of the consent you confirmed (who, when, which version of
-            the terms).
+            record of the consent you confirmed (who, when, which version of the
+            terms).
           </li>
           <li>
             <strong>Generations:</strong> the text you submit, the settings you
@@ -32,8 +32,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Billing:</strong> your workspace id and the number of
-            characters generated, sent to our payment provider. We do not see
-            or store card details.
+            characters generated, sent to our payment provider. We do not see or
+            store card details.
           </li>
           <li>
             <strong>Errors:</strong> technical error reports tied to a user id.
@@ -54,15 +54,23 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who else handles it">
         <ul>
-          <li>Database hosting (Neon): accounts, workspaces, voice and generation records.</li>
-          <li>Object storage (Cloudflare R2): voice samples and generated audio.</li>
+          <li>
+            Database hosting (Neon): accounts, workspaces, voice and generation
+            records.
+          </li>
+          <li>
+            Object storage (Cloudflare R2): voice samples and generated audio.
+          </li>
           <li>
             Speech generation (Modal): receives your text and reads the voice
             sample to produce audio.
           </li>
           <li>Payments (Polar): subscription and usage billing.</li>
           <li>Error monitoring (Sentry): error reports as described above.</li>
-          <li>Email delivery (Resend): your email address and the content of account emails, such as verification and password reset links.</li>
+          <li>
+            Email delivery (Resend): your email address and the content of
+            account emails, such as verification and password reset links.
+          </li>
           <li>Application hosting: serves the app and processes requests.</li>
         </ul>
         <p>
@@ -83,9 +91,12 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it">
         <p>
-          Until you delete it. From Settings, workspace owners and admins can
-          delete voices and generations, owners can delete a workspace, and
-          anyone can delete their account.
+          Voices are kept until you delete them. Generations and their audio are
+          removed automatically 90 days after they are made, and activity log
+          entries after 12 months. Expired sessions and sign-in codes are
+          cleared daily. Sooner than that, workspace owners and admins can
+          delete voices and generations from Settings, owners can delete a
+          workspace, and anyone can delete their account.
         </p>
         <ul>
           <li>
@@ -94,14 +105,13 @@ export default function PrivacyPage() {
           </li>
           <li>
             Deleting a workspace removes its voices, generations and stored
-            audio, cancels its subscription and anonymizes its billing
-            customer.
+            audio, cancels its subscription and anonymizes its billing customer.
           </li>
           <li>
             Deleting your account removes it, and any workspace where you are
-            the only member. You cannot delete an account that is the only
-            owner of a workspace with other members until another owner is
-            named or the workspace is deleted.
+            the only member. You cannot delete an account that is the only owner
+            of a workspace with other members until another owner is named or
+            the workspace is deleted.
           </li>
           <li>
             Voices you created in a shared workspace stay with that workspace.
@@ -116,9 +126,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Your choices">
         <p>
-          You can delete your data yourself as described above, or ask for a copy of it or a correction. If you
-          are in a region with data protection rights such as the GDPR, those
-          rights apply. Withdrawing consent for a voice means deleting it.
+          You can delete your data yourself as described above, or ask for a
+          copy of it or a correction. If you are in a region with data
+          protection rights such as the GDPR, those rights apply. Withdrawing
+          consent for a voice means deleting it.
         </p>
       </LegalSection>
 

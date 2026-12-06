@@ -4,7 +4,7 @@
  */
 export const LEGAL_VERSION = "2026-12-03";
 
-export const LEGAL_UPDATED = "3 December 2026";
+export const LEGAL_UPDATED = "6 December 2026";
 
 export const GITHUB_URL = "https://github.com/MohamedAfrasDev/voice-cloning-app";
 
