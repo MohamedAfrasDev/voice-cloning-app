@@ -17,9 +17,13 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
     <td width="50%"><img src="assets/readme/voices.png" alt="Voice library"><br><sub>Voice library: built-in and private team voices</sub></td>
     <td width="50%"><img src="assets/readme/settings.png" alt="Settings with danger zone"><br><sub>Settings, including workspace and account deletion</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="assets/readme/activity.png" alt="Activity log"><br><sub>Activity log for owners and admins, with CSV export</sub></td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-<sub>Screens captured from a production build with a throwaway demo account, since deleted. Generating speech needs a live TTS service and a subscription, so the tour stops short of it.</sub>
+<sub>Screens captured from a production build with a throwaway demo account, since deleted, against local stand-ins for billing, storage and the speech model (so the waveform is a synthetic tone, not a real voice). The tour GIF predates the activity log and async generation.</sub>
 
 ## Features
 
