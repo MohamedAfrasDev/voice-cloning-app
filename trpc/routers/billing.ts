@@ -2,7 +2,10 @@ import { errors } from "@polar-sh/sdk/2026-10";
 import { createTRPCRouter, orgAdminProcedure, orgProcedure } from "../init";
 import { isOrgAdmin } from "@/lib/auth/roles";
 import { polar } from "@/lib/polar";
-import { hasActiveSubscription } from "@/lib/billing";
+import {
+  emailBilledToOtherWorkspace,
+  hasActiveSubscription,
+} from "@/lib/billing";
 import { env } from "@/lib/env";
 import { TRPCError } from "@trpc/server";
 
@@ -14,6 +17,16 @@ export const billingRouter = createTRPCRouter({
         code: "CONFLICT",
         message:
           "This workspace already has an active subscription. Use Manage billing to change it.",
+      });
+    }
+
+    // Polar keeps one customer per email, so say so instead of letting its
+    // checkout page fail with "already subscribed".
+    if (await emailBilledToOtherWorkspace(ctx.user.email, ctx.orgId)) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message:
+          "This email is already billed under another workspace. Subscribe from that workspace, or use a different account email.",
       });
     }
 
