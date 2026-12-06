@@ -91,70 +91,31 @@ export function VoiceCard({ voice }: VoiceCardProps) {
     }),
   );
   return (
-    <div className="flex items-center gap-1 overflow-hidden rounded-xl border pr-3 lg:pr-6">
-      <div className="relative h-24 w-20 shrink-0 lg:h-30 lg:w-24">
-        <div className="absolute left-0 top-0 h-24 w-10 border-r bg-muted/50 lg:h-30 lg:w-12" />
+    <div className="group/voice flex flex-col gap-4 rounded-lg border border-muted-foreground/7 bg-card p-4 shadow-md shadow-muted-foreground/5 transition-[border-color,box-shadow] duration-200 hover:border-primary/10 hover:shadow-md hover:shadow-primary/5">
+      <div className="flex items-start gap-3">
+        <VoiceAvatar
+          seed={voice.id}
+          name={voice.name}
+          className="size-12 shrink-0 ring-1 ring-border"
+        />
 
-        <div className="absolute inset-0 flex items-center justify-center">
-          <VoiceAvatar
-            seed={voice.id}
-            name={voice.name}
-            className="size-14 border-[1.5px] border-card shadow-xs lg:size-18"
-          />
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h4 className="truncate text-sm font-semibold tracking-tight">
+            {voice.name}
+          </h4>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            {flag && <span className="shrink-0">{flag}</span>}
+            <span className="truncate">{region}</span>
+          </p>
         </div>
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:gap-3">
-        <div className="flex items-center gap-1.5 line-clamp-1 text-sm font-medium tracking-tight">
-          {voice.name}
-          <span className="size-1 shrink-0 rounded-full bg-muted-foreground/50" />
-
-          <span className="text-primary">
-            {VOICE_CATEGORY_LABELS[voice.category]}
-          </span>
-        </div>
-
-        <p className="line-clamp-1 text-xs text-muted-foreground">
-          {voice.description}
-        </p>
-
-        <p className="flex items-center gap-1 text-xs">
-          <span className="shrink-0">{flag}</span>
-          <span className="truncate font-medium">{region}</span>
-        </p>
-      </div>
-
-      <div className="ml-1 flex shrink-0 items-center gap-1 lg:ml-3 lg:gap-2">
-        <Button
-          variant={"outline"}
-          size={"icon-sm"}
-          className={"rounded-full"}
-          onClick={togglePlay}
-          disabled={isLoading}
-          aria-label={
-            isLoading
-              ? "Loading voice preview"
-              : isPlaying
-                ? "Pause voice preview"
-                : "Play voice preview"
-          }
-        >
-          {isLoading ? (
-            <Spinner className="size-4" />
-          ) : isPlaying ? (
-            <Pause className="size-4" />
-          ) : (
-            <Play className="size-4" />
-          )}
-        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <Button
-                variant={"outline"}
+                variant={"ghost"}
                 size={"icon-sm"}
-                className={"rounded-full"}
+                className={"-mr-1 -mt-1 rounded-full text-muted-foreground"}
                 aria-label="Voice actions"
               >
                 <MoreHorizontal className="size-4" />
@@ -187,43 +148,71 @@ export function VoiceCard({ voice }: VoiceCardProps) {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-
-        {voice.canDelete && (
-          <AlertDialog
-            open={showDeleteDialog}
-            onOpenChange={setShowDeleteDialog}
-          >
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete voice</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete &quot;{voice.name}&quot;? This
-                  action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={deleteMutation.isPending}>
-                  Cancel
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  variant={"destructive"}
-                  disabled={deleteMutation.isPending}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    deleteMutation.mutate(
-                      { id: voice.id },
-                      { onSuccess: () => setShowDeleteDialog(false) },
-                    );
-                  }}
-                >
-                  {deleteMutation.isPending ? "Deleting..." : "Delete"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
       </div>
+
+      <p className="line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">
+        {voice.description}
+      </p>
+
+      <div className="flex items-center justify-between gap-3 border-t border-dashed pt-3">
+        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-foreground/80">
+          <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+          <span className="truncate">
+            {VOICE_CATEGORY_LABELS[voice.category]}
+          </span>
+        </span>
+
+        <Button
+          variant={"outline"}
+          size={"sm"}
+          className={"shrink-0 rounded-full"}
+          onClick={togglePlay}
+          disabled={isLoading}
+          aria-label={
+            isLoading
+              ? "Loading voice preview"
+              : isPlaying
+                ? "Pause voice preview"
+                : "Play voice preview"
+          }
+        >
+          {isLoading ? <Spinner /> : isPlaying ? <Pause /> : <Play />}
+          {isPlaying ? "Pause" : "Preview"}
+        </Button>
+      </div>
+
+      {voice.canDelete && (
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete voice</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete &quot;{voice.name}&quot;? This
+                action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleteMutation.isPending}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                variant={"destructive"}
+                disabled={deleteMutation.isPending}
+                onClick={(e) => {
+                  e.preventDefault();
+                  deleteMutation.mutate(
+                    { id: voice.id },
+                    { onSuccess: () => setShowDeleteDialog(false) },
+                  );
+                }}
+              >
+                {deleteMutation.isPending ? "Deleting..." : "Delete"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 }

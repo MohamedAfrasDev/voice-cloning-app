@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import TextInputPanel from "./text-input-panel";
-import VoicePreviewPlaceholder from "./voice-preview-placeholder";
 import SettingsPanel from "./settings-panel";
 import TextToSpeechForm, {
   defaultTTSValue,
@@ -10,6 +9,7 @@ import TextToSpeechForm, {
 import { useTRPC } from "@/trpc/client";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TTSVoicesProvider } from "../contexts/tts-voices-context";
+import { GenerationPreview, useGenerationPreview } from "./generation-preview";
 
 const TextToSpeechView = ({
   initialValues,
@@ -17,6 +17,7 @@ const TextToSpeechView = ({
   initialValues?: Partial<TTSFormValues>;
 }) => {
   const trpc = useTRPC();
+  const { generationId, showGeneration } = useGenerationPreview(null);
 
   const { data: voices } = useSuspenseQuery(trpc.voices.getAll.queryOptions());
 
@@ -38,11 +39,14 @@ const TextToSpeechView = ({
   };
   return (
     <TTSVoicesProvider value={{ customVoices, systemVoices, allVoices }}>
-      <TextToSpeechForm defaultValues={defaultValues}>
+      <TextToSpeechForm
+        defaultValues={defaultValues}
+        onGenerated={showGeneration}
+      >
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <div className="flex min-h-0 flex-1 flex-col">
             <TextInputPanel />
-            <VoicePreviewPlaceholder />
+            <GenerationPreview generationId={generationId} />
           </div>
           <SettingsPanel />
         </div>

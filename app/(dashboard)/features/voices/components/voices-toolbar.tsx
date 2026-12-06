@@ -50,7 +50,7 @@ const VoicesToolbar = () => {
 
           <div className="ml-auto hidden lg:block">
             <VoiceCreateDialog>
-              <Button size="sm">
+              <Button>
                 <Sparkles />
                 Custom voice
               </Button>

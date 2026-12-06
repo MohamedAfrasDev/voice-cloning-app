@@ -170,7 +170,7 @@ export function OnboardingForm({
                   onClick={() => onJoin(org.id)}
                   className="flex w-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-accent disabled:opacity-60"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
                     <Building2 className="size-4" />
                   </span>
                   <span className="flex-1 truncate text-sm font-medium">

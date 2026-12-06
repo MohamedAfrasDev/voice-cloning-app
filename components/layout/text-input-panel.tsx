@@ -21,8 +21,8 @@ export function TextInputPanel() {
   };
 
   return (
-    <div className="rounded-3xl border border-primary/20 bg-linear-to-b from-primary/10 via-muted to-muted/50 p-1.5 shadow-sm">
-      <div className="rounded-[1.25rem] bg-card p-5">
+    <div className="rounded-lg border border-primary/5 bg-linear-to-b from-primary/10 via-muted to-muted/50 p-1.5 shadow-lg shadow-muted-foreground/5">
+      <div className="rounded-lg bg-card p-5">
         <label htmlFor="dashboard-text" className="sr-only">
           Text to convert to speech
         </label>

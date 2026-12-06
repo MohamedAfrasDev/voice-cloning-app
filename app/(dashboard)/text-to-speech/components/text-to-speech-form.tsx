@@ -6,7 +6,6 @@ import React, { useEffect } from "react";
 import z from "zod";
 import { toast } from "sonner";
 
-import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Sentry from "@sentry/nextjs";
@@ -41,12 +40,13 @@ export const ttsFormOptions = formOptions({
 const TextToSpeechForm = ({
   children,
   defaultValues,
+  onGenerated,
 }: {
   children: React.ReactNode;
   defaultValues?: TTSFormValues;
+  onGenerated: (generationId: string) => void;
 }) => {
   const trpc = useTRPC();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const createMutation = useMutation(
     trpc.generations.create.mutationOptions({}),
@@ -73,7 +73,7 @@ const TextToSpeechForm = ({
         await queryClient.invalidateQueries(
           trpc.generations.getAll.queryFilter(),
         );
-        router.push(`/text-to-speech/${data.id}`);
+        onGenerated(data.id);
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to generate audio";

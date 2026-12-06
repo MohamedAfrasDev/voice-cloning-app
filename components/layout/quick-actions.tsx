@@ -14,7 +14,7 @@ export function QuickActions() {
         {quickActions.map(({ title, description, gradient, text }) => (
           <div
             key={title}
-            className="flex gap-4 rounded-2xl border bg-card p-4 shadow-xs"
+            className="flex gap-4 rounded-lg border border-muted-foreground/10 bg-card p-4 shadow-md shadow-muted-foreground/5"
           >
             <div
               className={`relative aspect-[4/3] w-2/5 shrink-0 self-start rounded-xl bg-gradient-to-br ${gradient}`}
