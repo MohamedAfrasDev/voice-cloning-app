@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { organization } from "better-auth/plugins";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
+import { authRateLimit } from "@/lib/auth/rate-limits";
 import { onlyOrganizationId } from "@/lib/auth/default-organization";
 import { planAccountDeletion } from "@/lib/data-deletion";
 import { isEmailConfigured, sendEmail, type Email } from "@/lib/email";
@@ -92,13 +93,7 @@ export const auth = betterAuth({
       },
     },
   },
-  rateLimit: {
-    customRules: {
-      // Each call can send an email, so keep them from being used to flood one.
-      "/request-password-reset": { window: 60, max: 3 },
-      "/send-verification-email": { window: 60, max: 3 },
-    },
-  },
+  rateLimit: authRateLimit,
   user: {
     deleteUser: {
       enabled: true,
