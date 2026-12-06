@@ -1,25 +1,41 @@
-import { auth } from "@/lib/auth/server";
+import type { auth } from "@/lib/auth/server";
 import { getMemberRoles } from "@/lib/auth/membership";
 import { isOrgAdmin } from "@/lib/auth/roles";
 import { maskInternalError } from "@/lib/trpc-error";
 import * as Sentry from "@sentry/nextjs";
 import { initTRPC, TRPCError } from "@trpc/server";
-import { headers } from "next/headers";
 import { cache } from "react";
 import superjson from "superjson";
 
-export const createTRPCContext = cache(async () => {
+type Session = Awaited<ReturnType<typeof auth.api.getSession>>;
+
+export type TRPCContext = {
+  /** The signed-in session, or null. Tests supply their own. */
+  getSession: () => Promise<Session>;
+};
+
+// Loaded when a request needs it, so tests of the procedures below don't
+// start the auth server.
+async function getRequestSession() {
+  const [{ auth }, { headers }] = await Promise.all([
+    import("@/lib/auth/server"),
+    import("next/headers"),
+  ]);
+  return auth.api.getSession({ headers: await headers() });
+}
+
+export const createTRPCContext = cache(async (): Promise<TRPCContext> => {
   /**
    * @see: https://trpc.io/docs/server/context
    */
-  return {};
+  return { getSession: getRequestSession };
 });
 
 // Avoid exporting the entire t-object
 // since it's not very descriptive.
 // For instance, the use of a t variable
 // is common in i18n libraries.
-const t = initTRPC.create({
+const t = initTRPC.context<TRPCContext>().create({
   /**
    * @see https://trpc.io/docs/server/data-transformers
    */
@@ -32,8 +48,8 @@ export const createTRPCRouter = t.router;
 export const createCallerFactory = t.createCallerFactory;
 export const baseProcedure = t.procedure;
 
-export const authProcedure = t.procedure.use(async ({ next }) => {
-  const session = await auth.api.getSession({ headers: await headers() });
+export const authProcedure = t.procedure.use(async ({ ctx, next }) => {
+  const session = await ctx.getSession();
 
   if (!session) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
