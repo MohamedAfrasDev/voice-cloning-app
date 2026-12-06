@@ -6,6 +6,9 @@ export const env = createEnv({
     POLAR_ACCESS_TOKEN: z.string().min(1),
     POLAR_SERVER: z.enum(["sandbox", "production"]).default("sandbox"),
     POLAR_PRODUCT_ID: z.string().min(1),
+    // Only for end-to-end tests, which point these at local stand-ins.
+    POLAR_BASE_URL: z.string().url().optional(),
+    R2_ENDPOINT: z.string().url().optional(),
     DATABASE_URL: z.string().min(1),
     APP_URL: z.string().min(1),
     R2_ACCOUNT_ID: z.string().min(1),
