@@ -80,7 +80,7 @@ const SURFACES = ["background", "card", "muted", "sidebar"];
 const PAIRS: [string, string[], number][] = [
   ["foreground", SURFACES, 4.5],
   ["muted-foreground", SURFACES, 4.5],
-  ["primary", SURFACES, 4.5],
+  ["primary-text", SURFACES, 4.5],
   ["destructive", SURFACES, 4.5],
   ["success", SURFACES, 4.5],
   ["warning", SURFACES, 4.5],
@@ -120,7 +120,7 @@ for (const [name, selector, tint] of [
       check(`destructive on its tint over ${surface}`, color("destructive"), bg, 4.5);
     }
     const active = mix(color("primary"), color("sidebar"), 0.05);
-    check("primary on active nav item", color("primary"), active, 4.5);
+    check("primary text on active nav item", color("primary-text"), active, 4.5);
   });
 }
 

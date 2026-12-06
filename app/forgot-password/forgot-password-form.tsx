@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
     return (
       <AuthShell title="Check your email">
         <div className="space-y-4 rounded-xl border bg-card p-5 text-center">
-          <MailCheck className="mx-auto size-8 text-primary" />
+          <MailCheck className="mx-auto size-8 text-primary-text" />
           <p className="text-sm text-muted-foreground">
             If an account exists for{" "}
             <span className="font-medium text-foreground">{email.trim()}</span>,

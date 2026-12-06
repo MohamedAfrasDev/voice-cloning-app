@@ -149,7 +149,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     return (
       <AuthShell title="Check your email">
         <div className="space-y-4 rounded-xl border bg-card p-5 text-center">
-          <MailCheck className="mx-auto size-8 text-primary" />
+          <MailCheck className="mx-auto size-8 text-primary-text" />
           <p className="text-sm text-muted-foreground">
             We sent a verification link to{" "}
             <span className="font-medium text-foreground">{verifyEmail}</span>.
@@ -233,7 +233,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex gap-4">
                 <span className="flex bg-primary/10 size-10 shrink-0 items-center justify-center rounded-lg border border-border">
-                  <Icon className="size-5 text-primary" />
+                  <Icon className="size-5 text-primary-text" />
                 </span>
                 <div>
                   <p className="text-sm text-foreground font-medium">{title}</p>

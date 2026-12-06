@@ -75,7 +75,7 @@ const TextInputPanel = () => {
         {text.length > 0 ? (
           <div className="hidden items-center justify-between lg:flex">
             <Badge variant={"outline"} className="gap-1.5 border-dashed">
-              <Coins className="size-3 text-primary" />
+              <Coins className="size-3 text-primary-text" />
               <span className="text-xs">
                 <span className="tabular-nums">
                   ${(text.length * 0.0003).toFixed(4)}

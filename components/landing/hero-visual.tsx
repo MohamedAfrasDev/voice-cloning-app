@@ -27,7 +27,7 @@ export function HeroVisual() {
       <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="flex items-center justify-between border-b px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-text">
               N
             </span>
             <div className="leading-tight">

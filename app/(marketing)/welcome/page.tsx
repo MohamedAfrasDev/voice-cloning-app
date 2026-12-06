@@ -114,7 +114,7 @@ export default function WelcomePage() {
         <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 pb-20 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
           <div className="space-y-7">
             <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <ShieldCheck className="size-3.5 text-primary" aria-hidden />
+              <ShieldCheck className="size-3.5 text-primary-text" aria-hidden />
               Voice cloning with consent built in
             </p>
 
@@ -179,7 +179,7 @@ export default function WelcomePage() {
                   key={title}
                   className="rounded-2xl border bg-card p-6 shadow-xs"
                 >
-                  <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 font-mono text-sm font-semibold text-primary">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 font-mono text-sm font-semibold text-primary-text">
                     {i + 1}
                   </span>
                   <h3 className="mt-5 text-lg font-semibold tracking-tight">
@@ -208,7 +208,7 @@ export default function WelcomePage() {
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex gap-4">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-primary/10">
-                  <Icon className="size-5 text-primary" aria-hidden />
+                  <Icon className="size-5 text-primary-text" aria-hidden />
                 </span>
                 <div>
                   <h3 className="font-medium">{title}</h3>

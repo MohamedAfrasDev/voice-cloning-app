@@ -13,7 +13,7 @@ export function ThemePicker() {
         {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
           <label
             key={value}
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-input p-4 text-sm font-medium transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-primary/5 has-checked:text-primary has-focus-visible:ring-3 has-focus-visible:ring-ring"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-input p-4 text-sm font-medium transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-primary/5 has-checked:text-primary-text has-focus-visible:ring-3 has-focus-visible:ring-ring"
           >
             <Icon className="size-5" aria-hidden />
             <span className="flex items-center gap-2">
