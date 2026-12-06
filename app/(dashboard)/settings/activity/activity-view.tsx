@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -51,15 +51,14 @@ export function ActivityView() {
           </SelectContent>
         </Select>
 
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={<a href="/api/audit/export" download />}
+        <a
+          href="/api/audit/export"
+          download
+          className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <Download className="size-4" />
           Export CSV
-        </Button>
+        </a>
       </div>
 
       {query.isPending ? (
