@@ -17,15 +17,21 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
     <td width="50%"><img src="assets/readme/voices.png" alt="Voice library"><br><sub>Voice library: built-in and private team voices</sub></td>
     <td width="50%"><img src="assets/readme/settings.png" alt="Settings with danger zone"><br><sub>Settings, including workspace and account deletion</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="assets/readme/activity.png" alt="Activity log"><br><sub>Activity log for owners and admins, with CSV export</sub></td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-<sub>Screens captured from a production build with a throwaway demo account, since deleted. Generating speech needs a live TTS service and a subscription, so the tour stops short of it.</sub>
+<sub>Screens captured from a production build with a throwaway demo account, since deleted, against local stand-ins for billing, storage and the speech model (so the waveform is a synthetic tone, not a real voice). The tour GIF predates the activity log and async generation.</sub>
 
 ## Features
 
 - **Landing page**: signed-out visitors see it at `/` (served from `/welcome` by a proxy rewrite); signed-in users get the dashboard at the same address
 - **Voice cloning** from a recorded or uploaded sample, with in-browser recording and duration/format validation
-- **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history
+- **Text-to-speech generation** with adjustable temperature, top-p, top-k and repetition penalty, plus a waveform player and generation history. Requests are accepted at once and run in the background; the page shows progress and the result without a reload, and generations that never finish are failed and their quota refunded
+- **Activity log**: owners and admins see who added members, created or deleted voices and generations, or opened billing, can filter it, and can export it as CSV
+- **Data retention**: a daily job removes generations and their audio after 90 days, audit events after 12 months, and expired sessions and rate-limit rows
 - **Data deletion**: owners and admins delete voices and generations; owners delete a workspace (stored audio removed, subscription cancelled); anyone deletes their account
 - **Voice library**: shared system voices plus private per-organization voices
 - **Account security**: email verification before first sign-in and self-service password reset by email (through Resend), single-use one-hour links, and every other session ended on a reset. Optional: with no email provider configured the app signs people in as before
@@ -63,7 +69,9 @@ flowchart LR
 
 - **Tenant isolation is checked on every request.** A session's `activeOrganizationId` survives the user being removed, so each tRPC procedure and route handler re-checks membership in the database (`lib/auth/membership.ts`) instead of trusting the session. Data queries are always scoped by `orgId`.
 - **Uploads never touch the app server.** The browser sends the file straight to R2 through a presigned URL whose signature includes the exact size. The server then reads the object, identifies it from its bytes (not the client's Content-Type), checks its duration, and stores it. Audio is served back with `nosniff` and a sandboxing CSP.
-- **GPU spend is bounded in layers.** Per-organization request and daily-character limits, a site-wide daily cap, a subscription check that fails closed when Polar is unreachable, and tRPC batch limits. Rate limits are a single atomic SQL upsert in Postgres (`lib/rate-limit.ts`), so they hold across serverless instances without extra infrastructure.
+- **GPU spend is bounded in layers.** Per-organization request and daily-character limits, a site-wide daily cap, a subscription check that fails closed when Polar is unreachable, and tRPC batch limits. Rate limits are a single atomic SQL upsert in Postgres (`lib/rate-limit.ts`), and sign-in and password-reset limits use the same database, so they hold across serverless instances without extra infrastructure.
+- **Generation runs after the response.** `generations.create` runs every check, stores a PENDING row and returns its id; the work then runs in `after()`, claiming the row atomically so it is never done twice. A scheduled sweep fails anything stuck past 10 minutes and gives back its quota, and the executor is one swappable function if it later moves to a queue.
+- **An append-only audit log.** Sensitive actions are recorded per workspace with the actor, and recording never blocks or fails the action itself. Rows are tenant-scoped and CSV export guards against spreadsheet formula injection.
 - **Billing fails safe.** Usage events carry an idempotent external id. If ingestion fails, the event is persisted and replayed automatically: a scheduled GitHub Actions workflow calls a secret-protected endpoint every 30 minutes (Vercel's Hobby plan only allows a daily cron). `npm run retry-usage` does the same by hand.
 - **Monitoring avoids personal data.** Sentry is configured to drop bodies, cookies and query strings, and Session Replay masks text and blocks media. Typed text never goes in page URLs.
 - **Security headers** (HSTS, frame denial, `nosniff`, a locked-down CSP baseline, and a report-only full CSP) are generated in `lib/security-headers.ts` and unit tested.
@@ -110,11 +118,11 @@ tests/          Unit tests; tests/db has the Postgres-backed ones
 
 ## Continuous integration
 
-Every pull request runs lint, typecheck, unit tests and a production build, plus a second job that applies the migrations to a throwaway Postgres 16 and runs the database tests. A dependency audit reports without blocking while known findings in the `shadcn` tooling chain are resolved.
+Every pull request runs lint, typecheck, unit tests and a production build, a second job that applies the migrations to a throwaway Postgres 16, checks the schema has no drift and runs the database tests under a coverage floor, and a Playwright job that drives sign-up, checkout and generation against local fakes of Polar, the speech model and storage. After each production deploy a smoke test checks the key pages and `/api/health`. Dependabot groups related updates. A dependency audit reports without blocking while known findings in the `shadcn` tooling chain are resolved.
 
 ## Status and known gaps
 
-This is a portfolio project, not a hardened production service. Not yet implemented: MFA, automatic retention periods and an audit log. Fixed-window rate limits allow short bursts at window edges.
+This is a portfolio project, not a hardened production service. Not implemented: MFA. Fixed-window rate limits allow short bursts at window edges.
 
 ## License
 
