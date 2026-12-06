@@ -65,7 +65,8 @@ jobs:
       - run: npm ci
       - name: Apply migrations
         run: npx prisma migrate deploy
-      - run: npm run test:db
+      # Runs the unit and database tests together and fails below the floor.
+      - run: npm run test:coverage
 
   e2e:
     name: End-to-end tests
