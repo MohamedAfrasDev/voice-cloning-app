@@ -6,6 +6,7 @@ import Link from "next/link";
 import React from "react";
 import { formatDistanceToNow } from "date-fns";
 import { DeleteGenerationButton } from "./delete-generation-button";
+import { StatusLabel } from "./generation-status";
 
 const SettingsPanelHistory = () => {
   const trpc = useTRPC();
@@ -61,6 +62,8 @@ const SettingsPanelHistory = () => {
                 />
                 <span>{generation.voiceName}</span>
                 <span>&middot;</span>
+                <StatusLabel status={generation.status} />
+                {generation.status !== "COMPLETED" && <span>&middot;</span>}
                 <span>
                   {formatDistanceToNow(new Date(generation.createdAt), {
                     addSuffix: true,

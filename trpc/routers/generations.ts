@@ -9,7 +9,7 @@ import { deleteAudio, uploadAudio } from "@/lib/r2";
 import { recordUsage } from "@/lib/usage-events";
 import { after } from "next/server";
 import { hasActiveSubscription } from "@/lib/billing";
-import { createGeneration } from "@/lib/generation-service";
+import { enqueueGeneration, runGeneration } from "@/lib/generation-service";
 export const generationsRouter = createTRPCRouter({
   getById: orgProcedure
     .input(z.object({ id: z.string().max(64) }))
@@ -85,28 +85,36 @@ export const generationsRouter = createTRPCRouter({
         repetitionPenalty: z.number().min(1).max(2).default(1.2),
       }),
     )
-    .mutation(({ input, ctx }) =>
-      createGeneration(input, ctx.orgId, {
+    .mutation(async ({ input, ctx }) => {
+      // Accepts the request and answers at once; the speech is made after.
+      const { id } = await enqueueGeneration(input, ctx.orgId, {
         hasActiveSubscription,
-        async generateAudio(params) {
-          const { data, error } = await chatterbox.POST("/generate", {
-            body: {
-              prompt: params.prompt,
-              voice_key: params.voiceKey,
-              temperature: params.temperature,
-              top_p: params.topP,
-              top_k: params.topK,
-              repetition_penalty: params.repetitionPenalty,
-              norm_loudness: true,
-            },
-            parseAs: "arrayBuffer",
-          });
+      });
 
-          return !error && data instanceof ArrayBuffer ? data : null;
-        },
-        uploadAudio,
-        // Runs after the response, so a slow or failing Polar doesn't delay it.
-        recordUsage: (usage) => after(() => recordUsage(usage)),
-      }),
-    ),
+      after(() =>
+        runGeneration(id, {
+          async generateAudio(params) {
+            const { data, error } = await chatterbox.POST("/generate", {
+              body: {
+                prompt: params.prompt,
+                voice_key: params.voiceKey,
+                temperature: params.temperature,
+                top_p: params.topP,
+                top_k: params.topK,
+                repetition_penalty: params.repetitionPenalty,
+                norm_loudness: true,
+              },
+              parseAs: "arrayBuffer",
+            });
+
+            return !error && data instanceof ArrayBuffer ? data : null;
+          },
+          uploadAudio,
+          // Already after the response, so a slow Polar delays nothing.
+          recordUsage: (usage) => void recordUsage(usage),
+        }),
+      );
+
+      return { id };
+    }),
 });

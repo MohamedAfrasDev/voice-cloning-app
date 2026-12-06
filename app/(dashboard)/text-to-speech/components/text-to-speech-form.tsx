@@ -69,7 +69,6 @@ const TextToSpeechForm = ({
           repetitionPenalty: value.repetitionPenalty,
         });
 
-        toast.success("Audio generated successfully!");
         await queryClient.invalidateQueries(
           trpc.generations.getAll.queryFilter(),
         );

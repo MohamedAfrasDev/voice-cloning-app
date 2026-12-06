@@ -172,6 +172,13 @@ model Voice {
   @@index([orgId])
 }
 
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model Generation {
   id String @id @default(cuid())
 
@@ -180,6 +187,13 @@ model Generation {
 
   voiceId String?
   voice   Voice?  @relation(fields: [voiceId], references: [id], onDelete: SetNull)
+
+  // PENDING until a worker picks it up, then PROCESSING, then COMPLETED or
+  // FAILED. `error` is a message that is safe to show the user.
+  status      GenerationStatus @default(PENDING)
+  error       String?
+  startedAt   DateTime?
+  completedAt DateTime?
 
   text              String
   voiceName         String
@@ -194,6 +208,7 @@ model Generation {
 
   @@index([orgId])
   @@index([voiceId])
+  @@index([status, startedAt])
 }
 
 // Usage that Polar didn't accept yet. Deliberately not related to Generation,
