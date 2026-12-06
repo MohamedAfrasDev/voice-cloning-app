@@ -1,38 +1,64 @@
+import { TRPCError } from "@trpc/server";
+import type { Polar } from "@polar-sh/sdk/2026-10";
 import { createTRPCRouter, orgAdminProcedure, orgProcedure } from "../init";
 import { isOrgAdmin } from "@/lib/auth/roles";
+import {
+  createCheckoutUrl,
+  getBillingStatus,
+  type CheckoutClient,
+} from "@/lib/billing-core";
 import { polar } from "@/lib/polar";
-import { createCheckoutUrl, getBillingStatus } from "@/lib/billing";
 import { env } from "@/lib/env";
-import { TRPCError } from "@trpc/server";
 
-export const billingRouter = createTRPCRouter({
-  createCheckout: orgAdminProcedure.mutation(async ({ ctx }) => {
-    const checkoutUrl = await createCheckoutUrl({
-      orgId: ctx.orgId,
-      email: ctx.user.email,
-      productId: env.POLAR_PRODUCT_ID,
-      successUrl: env.APP_URL,
-    });
+export interface BillingRouterDeps {
+  polar: CheckoutClient & {
+    customerSessions: Pick<Polar["customerSessions"], "create">;
+  };
+  productId: string;
+  successUrl: string;
+}
 
-    return { checkoutUrl };
-  }),
-  createPortalSession: orgAdminProcedure.mutation(async ({ ctx }) => {
-    const result = await polar.customerSessions.create({
-      external_customer_id: ctx.orgId,
-    });
-
-    if (!result.customer_portal_url) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Failed to create customer portal session",
+/** Takes its dependencies as arguments so tests can use a fake Polar. */
+export function createBillingRouter({
+  polar,
+  productId,
+  successUrl,
+}: BillingRouterDeps) {
+  return createTRPCRouter({
+    createCheckout: orgAdminProcedure.mutation(async ({ ctx }) => {
+      const checkoutUrl = await createCheckoutUrl(polar, {
+        orgId: ctx.orgId,
+        email: ctx.user.email,
+        productId,
+        successUrl,
       });
-    }
 
-    return { checkoutUrl: result.customer_portal_url };
-  }),
+      return { checkoutUrl };
+    }),
+    createPortalSession: orgAdminProcedure.mutation(async ({ ctx }) => {
+      const result = await polar.customerSessions.create({
+        external_customer_id: ctx.orgId,
+      });
 
-  getStatus: orgProcedure.query(async ({ ctx }) => ({
-    ...(await getBillingStatus(ctx.orgId)),
-    canManageBilling: isOrgAdmin(ctx.roles),
-  })),
+      if (!result.customer_portal_url) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create customer portal session",
+        });
+      }
+
+      return { checkoutUrl: result.customer_portal_url };
+    }),
+
+    getStatus: orgProcedure.query(async ({ ctx }) => ({
+      ...(await getBillingStatus(polar, ctx.orgId)),
+      canManageBilling: isOrgAdmin(ctx.roles),
+    })),
+  });
+}
+
+export const billingRouter = createBillingRouter({
+  polar,
+  productId: env.POLAR_PRODUCT_ID,
+  successUrl: env.APP_URL,
 });
