@@ -1,7 +1,9 @@
 import {
   Dialog,
   DialogContent,
+  DialogClose,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -84,11 +86,14 @@ const VoiceCreateDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && (
-        <DialogTrigger render={<div>{children}</div>}></DialogTrigger>
+        <DialogTrigger
+          nativeButton={false}
+          render={<div>{children}</div>}
+        ></DialogTrigger>
       )}
 
-      <DialogContent className="flex flex-col min-w-[calc(100vw-20rem)] overflow-hidden px-0 short:overflow-y-auto">
-        <DialogHeader className="px-7 pt-2">
+      <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-xl short:overflow-y-auto">
+        <DialogHeader className="px-6 pt-6 pr-14 pb-5">
           <DialogTitle>Create custom voices</DialogTitle>
           <DialogDescription>
             Upload or record an audio sample to add a new voice to your library
@@ -98,12 +103,12 @@ const VoiceCreateDialog = ({
           scrollable
           onError={handleError}
           footer={(submit) => (
-            <SheetFooter>
-              {submit}
-              <SheetClose
+            <DialogFooter className="mx-0 mb-0 flex-row justify-end gap-3 px-6 py-4">
+              <DialogClose
                 render={<Button variant={"outline"}>Cancel</Button>}
               />
-            </SheetFooter>
+              {submit}
+            </DialogFooter>
           )}
         />
       </DialogContent>

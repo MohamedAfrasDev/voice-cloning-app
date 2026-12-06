@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTRPC } from "@/trpc/client";
@@ -18,6 +18,7 @@ import { useDropzone } from "react-dropzone";
 import {
   AlignLeft,
   AudioLines,
+  ChevronDown,
   FileAudio,
   FolderOpen,
   Layers,
@@ -35,7 +36,12 @@ import {
   VOICE_CATEGORIES,
   VOICE_CATEGORY_LABELS,
 } from "../../data/voice-categories";
-import { InputGroupTextarea } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
 import { VoiceCategory } from "@/generated/prisma/enums";
 import {
   Combobox,
@@ -103,9 +109,9 @@ function FileDropzone({
 
   if (file) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border p-4">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-          <FileAudio className="size-5 text-muted-foreground" />
+      <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+          <FileAudio className="size-5 text-primary-text" />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -146,36 +152,31 @@ function FileDropzone({
     <div
       {...getRootProps()}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border px-6 py-10 transition-colors",
+        "flex cursor-pointer flex-col items-center justify-center gap-4 overflow-hidden rounded-lg border border-dashed bg-muted/30 px-6 py-8 transition-colors hover:border-primary/50 hover:bg-accent/40",
         isDragReject || isInvalid
-          ? "border-destructive"
+          ? "border-destructive bg-destructive/5"
           : isDragActive
-            ? "border-primary"
+            ? "border-primary bg-primary/5"
             : "",
       )}
     >
       <input {...getInputProps()} />
 
-      <div className="flex size-12 items-center justify-center rounded-xl bg-muted">
-        <AudioLines className="size-5 text-muted-foreground" />
+      <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+        <AudioLines className="size-5 text-primary-text" />
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 ">
-        <p className="text-base font-semibold tracking-tight">
+      <div className="flex flex-col items-center gap-1.5">
+        <p className="text-sm font-semibold tracking-tight">
           Upload your audio file
         </p>
 
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-xs text-muted-foreground">
           WAV, MP3, M4A, OGG, FLAC or WebM, max size 20MB
         </p>
       </div>
 
-      <Button
-        type="button"
-        variant={"outline"}
-        size={"sm"}
-        className={"flex items-center gap-2"}
-      >
+      <Button type="button" variant={"outline"}>
         <FolderOpen className="size-3.5" />
         Upload file
       </Button>
@@ -205,12 +206,17 @@ function LanguageCombobox({
       itemToStringLabel={(item) => item.label}
     >
       <ComboboxInput
+        id="language"
         placeholder="Search language"
         aria-invalid={isInvalid}
-        className="w-full"
+        className="h-10 w-full rounded-sm"
       />
 
-      <ComboboxContent>
+      <ComboboxContent
+        className={
+          "rounded-sm ring-0 border-muted-foreground/5 shadow-muted-foreground/5 gap-4 flex flex-col"
+        }
+      >
         <ComboboxEmpty>No language found.</ComboboxEmpty>
 
         <ComboboxList>
@@ -317,15 +323,15 @@ export function VoiceCreateForm({
         form.handleSubmit();
       }}
       className={cn(
-        "flex flex-col px-2",
-        scrollable ? "min-h-0 flex-1 gap-2 short:flex-none" : "gap-6",
+        "flex flex-col",
+        scrollable ? "min-h-0 flex-1 short:flex-none" : "gap-5",
       )}
     >
       <div
         className={cn(
           scrollable
-            ? "flex min-h-0 flex-col gap-6 overflow-y-auto px-4 py-1 short:shrink-0 short:overflow-visible"
-            : "flex flex-col gap-6",
+            ? "flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pb-5 [scrollbar-width:thin] sm:px-6 short:shrink-0 short:overflow-visible"
+            : "flex flex-col gap-5",
         )}
       >
         <form.Field name="file">
@@ -336,7 +342,7 @@ export function VoiceCreateForm({
             return (
               <Field data-invalid={isInvalid}>
                 <Tabs defaultValue={"upload"}>
-                  <TabsList className={"h-11! w-full"}>
+                  <TabsList className={"h-10! w-full rounded-lg"}>
                     <TabsTrigger value={"upload"}>
                       <Upload className="size-3.5" />
                       Upload
@@ -375,54 +381,63 @@ export function VoiceCreateForm({
 
             return (
               <Field data-invalid={isInvalid}>
+                <FieldLabel htmlFor={field.name}>Voice label</FieldLabel>
                 <div className="relative flex items-center">
-                  <div className="pointer-events-none absolute left-0 flex h-full w-11 items-center justify-center">
-                    <Tag className="size-4 text-muted-foreground" />
-                  </div>
-
-                  <Input
-                    id={field.name}
-                    placeholder="Voice Label"
-                    maxLength={MAX_VOICE_NAME_LENGTH}
-                    aria-invalid={isInvalid}
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    className="pl-10"
-                  />
-
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  <InputGroup className="">
+                    <InputGroupAddon
+                      align={"inline-start"}
+                      className="items-center "
+                    >
+                      <Tag className="size-4 text-muted-foreground" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id={field.name}
+                      placeholder="e.g. Warm narrator"
+                      maxLength={MAX_VOICE_NAME_LENGTH}
+                      aria-invalid={isInvalid}
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                    />
+                  </InputGroup>
                 </div>
+
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             );
           }}
         </form.Field>
 
-        <form.Field name="category">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+        <div className="grid gap-5 sm:grid-cols-2">
+          <form.Field name="category">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <div className="relative flex items-center">
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor="category">Category</FieldLabel>
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
-                        <Button
-                          variant={"outline"}
-                          className={"flex gap-1 items-center"}
-                        >
-                          <Layers className="size-4 text-muted-foreground" />
-
-                          {VOICE_CATEGORY_LABELS[
-                            field.state.value as VoiceCategory
-                          ] ?? "Select category..."}
-                        </Button>
+                        <InputGroup>
+                          <InputGroupAddon>
+                            <Layers className="size-4 text-muted-foreground" />
+                          </InputGroupAddon>
+                          <InputGroupInput
+                            readOnly
+                            value={
+                              VOICE_CATEGORY_LABELS[
+                                field.state.value as VoiceCategory
+                              ] ?? "Select category..."
+                            }
+                          />
+                          <ChevronDown className="size-4 text-muted-foreground pr-2" />
+                        </InputGroup>
                       }
                     ></DropdownMenuTrigger>
 
-                    <DropdownMenuContent>
+                    <DropdownMenuContent align="start" className="min-w-48">
                       {VOICE_CATEGORIES.map((cat) => (
                         <DropdownMenuItem
                           key={cat}
@@ -435,31 +450,33 @@ export function VoiceCreateForm({
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </div>
 
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
-        <form.Field name="language">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <LanguageCombobox
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  isInvalid={isInvalid}
-                />
+          <form.Field name="language">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
 
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor="language">Language</FieldLabel>
+                  <LanguageCombobox
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                    isInvalid={isInvalid}
+                  />
+
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
+        </div>
 
         <form.Field name="description">
           {(field) => {
@@ -468,25 +485,33 @@ export function VoiceCreateForm({
 
             return (
               <Field data-invalid={isInvalid}>
-                <div className="relative flex items-center">
-                  <div className="pointer-events-none absolute left-0 flex h-full w-11 items-center justify-center">
+                <FieldLabel htmlFor={field.name}>
+                  Description{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (optional)
+                  </span>
+                </FieldLabel>
+                <div className="relative flex items-start">
+                  <div className="pointer-events-none absolute top-0 left-0 z-10 flex h-10 w-10 items-center justify-center">
                     <AlignLeft className="size-4 text-muted-foreground" />
                   </div>
 
-                  <InputGroupTextarea
-                    id={field.name}
-                    placeholder="Describe this voice"
-                    maxLength={MAX_VOICE_DESCRIPTION_LENGTH}
-                    aria-invalid={isInvalid}
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    className="min-h-20 pl-10"
-                    rows={3}
-                  />
-
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  <InputGroup>
+                    <InputGroupTextarea
+                      id={field.name}
+                      placeholder="Tone, accent, ideal use…"
+                      maxLength={MAX_VOICE_DESCRIPTION_LENGTH}
+                      aria-invalid={isInvalid}
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      className="min-h-20 resize-none pl-10"
+                      rows={3}
+                    />
+                  </InputGroup>
                 </div>
+
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             );
           }}
@@ -499,7 +524,7 @@ export function VoiceCreateForm({
 
             return (
               <Field data-invalid={isInvalid}>
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3">
                   <Checkbox
                     id={field.name}
                     checked={field.state.value}
