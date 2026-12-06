@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Minus, Plus } from "lucide-react";
+import { Architecture } from "@/components/landing/architecture";
 import { StudioPreview } from "@/components/landing/studio-preview";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
@@ -140,6 +141,9 @@ export default function WelcomePage() {
             </a>
             <a href="#features" className="hover:text-foreground">
               Features
+            </a>
+            <a href="#architecture" className="hover:text-foreground">
+              Architecture
             </a>
             <a href="#stack" className="hover:text-foreground">
               Under the hood
@@ -502,6 +506,8 @@ export default function WelcomePage() {
             </div>
           </div>
         </section>
+
+        <Architecture />
 
         {/* Stack */}
         <section
