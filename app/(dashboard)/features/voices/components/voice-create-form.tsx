@@ -9,7 +9,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useTRPC } from "@/trpc/client";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -19,11 +18,8 @@ import { useDropzone } from "react-dropzone";
 import {
   AlignLeft,
   AudioLines,
-  Check,
-  ChevronsUpDown,
   FileAudio,
   FolderOpen,
-  Globe,
   Layers,
   Mic,
   Pause,
@@ -32,9 +28,9 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 import { toast } from "sonner";
-import z, { int } from "zod";
+import z from "zod";
 import {
   VOICE_CATEGORIES,
   VOICE_CATEGORY_LABELS,
@@ -312,8 +308,6 @@ export function VoiceCreateForm({
     },
   });
 
-  const isMobile = useIsMobile();
-
   return (
     <form
       onSubmit={(e) => {
@@ -427,7 +421,7 @@ export function VoiceCreateForm({
                       {VOICE_CATEGORIES.map((cat) => (
                         <DropdownMenuItem
                           key={cat}
-                          onClick={(e) => {
+                          onClick={() => {
                             field.setValue(cat);
                           }}
                         >

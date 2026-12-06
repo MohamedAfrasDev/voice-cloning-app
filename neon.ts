@@ -6,9 +6,6 @@ export default defineConfig({
     realtime: true,
   },
   auth: true,
-  functions: {
-    hello: { name: "Hello World", source: "./hello.ts" },
-  },
   // Branch policy: per-branch tuning
   branch: (branch) => {
     if (branch.isDefault) {

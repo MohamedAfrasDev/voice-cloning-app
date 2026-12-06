@@ -85,7 +85,7 @@ export const generationsRouter = createTRPCRouter({
         temperature: z.number().min(0).max(2).default(0.8),
         topP: z.number().min(0).max(1).default(0.95),
         topK: z.number().int().min(1).max(10000).default(1000),
-        repitionPenalty: z.number().min(1).max(2).default(1.2),
+        repetitionPenalty: z.number().min(1).max(2).default(1.2),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -186,7 +186,7 @@ export const generationsRouter = createTRPCRouter({
           temperature: input.temperature,
           top_p: input.topP,
           top_k: input.topK,
-          repetition_penalty: input.repitionPenalty,
+          repetition_penalty: input.repetitionPenalty,
           norm_loudness: true,
         },
         parseAs: "arrayBuffer",
@@ -221,7 +221,7 @@ export const generationsRouter = createTRPCRouter({
             topP: input.topP,
 
             topK: input.topK,
-            repetitionPenalty: input.repitionPenalty,
+            repetitionPenalty: input.repetitionPenalty,
           },
           select: {
             id: true,

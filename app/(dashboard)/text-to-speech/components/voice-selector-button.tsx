@@ -3,7 +3,7 @@ import { useTypedAppFormContext } from "@/hooks/use-app-form";
 import { ttsFormOptions } from "./text-to-speech-form";
 import { useStore } from "@tanstack/react-form";
 import { useTTSVoices } from "../contexts/tts-voices-context";
-import { Sheet, SheetTrigger } from "@/components/ui/sheet";
+import { SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { VoiceAvatar } from "@/components/voicer-avatar/voice-avatar";
 import { ChevronDown } from "lucide-react";
