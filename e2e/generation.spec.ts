@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { Client } from "pg";
 import { createWorkspace, newUser, signUp } from "./helpers";
 
 // A new workspace subscribes through checkout, then generates speech. Billing,
@@ -7,16 +8,23 @@ import { createWorkspace, newUser, signUp } from "./helpers";
 const POLAR = "http://localhost:3102";
 const SPEECH = "http://localhost:3103";
 
-const databaseUrl = process.env.E2E_DATABASE_URL;
-
 // The generator needs a voice with stored audio; the fake model ignores it.
+// Plain SQL, so the suite doesn't load the app's generated database client.
 async function seedVoice(name: string) {
-  process.env.DATABASE_URL = databaseUrl;
-  const { prisma } = await import("@/lib/db/prisma");
-  const voice = await prisma.voice.create({
-    data: { name, variant: "SYSTEM", r2ObjectKey: "voices/system/e2e.wav" },
-  });
-  return { id: voice.id, prisma };
+  const client = new Client({ connectionString: process.env.E2E_DATABASE_URL });
+  await client.connect();
+  const id = crypto.randomUUID();
+  await client.query(
+    `INSERT INTO "Voice" ("id", "name", "variant", "r2ObjectKey", "updatedAt")
+     VALUES ($1, $2, 'SYSTEM', 'voices/system/e2e.wav', now())`,
+    [id, name],
+  );
+  return {
+    async remove() {
+      await client.query(`DELETE FROM "Voice" WHERE "id" = $1`, [id]);
+      await client.end();
+    },
+  };
 }
 
 test("a workspace subscribes, then generates speech in place", async ({
@@ -89,8 +97,6 @@ test("a workspace subscribes, then generates speech in place", async ({
       })
       .toEqual(["tts_generation"]);
   } finally {
-    await voice.prisma.voice
-      .delete({ where: { id: voice.id } })
-      .catch(() => {});
+    await voice.remove().catch(() => {});
   }
 });
