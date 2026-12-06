@@ -1,0 +1,69 @@
+name: Deploy smoke test
+
+# Runs when Vercel finishes a deployment, and checks that the new deploy
+# answers. A broken deploy shows up here before anyone visits it.
+
+on:
+  deployment_status
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Check the deployed site
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the key pages
+        env:
+          SITE: ${{ github.event.deployment_status.environment_url }}
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          # Only needed when Vercel's deployment protection covers previews.
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$SITE" ]; then
+            echo "::notice::The deployment has no URL; nothing to check."
+            exit 0
+          fi
+
+          failed=0
+
+          check() {
+            path="$1"
+            required="$2"
+            status=000
+            for attempt in 1 2 3 4 5; do
+              status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+                ${BYPASS:+-H "x-vercel-protection-bypass: $BYPASS"} \
+                "$SITE$path")
+              [ "$status" = "200" ] && break
+              sleep 6
+            done
+
+            echo "$path -> $status"
+
+            if [ "$status" = "401" ] || [ "$status" = "403" ]; then
+              echo "::warning::$path is behind Vercel deployment protection. Add the VERCEL_AUTOMATION_BYPASS_SECRET repository secret to check previews."
+            elif [ "$status" != "200" ]; then
+              if [ "$required" = "yes" ]; then
+                echo "::error::$path answered $status"
+                failed=1
+              else
+                echo "::warning::$path answered $status"
+              fi
+            fi
+          }
+
+          # Pages everyone sees must always load.
+          check /welcome yes
+          check /sign-in yes
+          # The health check needs the database. A preview may not have one
+          # configured, so it only fails the check for production.
+          if [ "$ENVIRONMENT" = "Production" ]; then
+            check /api/health yes
+          else
+            check /api/health no
+          fi
+
+          exit $failed
