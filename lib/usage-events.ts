@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
-import { polar } from "@/lib/polar";
 
 export interface GenerationUsage {
   generationId: string;
@@ -11,7 +10,12 @@ export interface GenerationUsage {
 
 const RETRY_BATCH_SIZE = 100;
 
-function ingestUsage(usage: GenerationUsage) {
+/** Sends one usage event to the billing provider. Tests pass a fake. */
+export type IngestUsage = (usage: GenerationUsage) => Promise<unknown>;
+
+// Loaded on first use, so importing this module doesn't need Polar's settings.
+const ingestWithPolar: IngestUsage = async (usage) => {
+  const { polar } = await import("@/lib/polar");
   return polar.events.ingest({
     events: [
       {
@@ -25,10 +29,13 @@ function ingestUsage(usage: GenerationUsage) {
       },
     ],
   });
-}
+};
 
 // Never throws: billing problems must not fail a stored generation.
-export async function recordUsage(usage: GenerationUsage) {
+export async function recordUsage(
+  usage: GenerationUsage,
+  ingestUsage: IngestUsage = ingestWithPolar,
+) {
   try {
     await ingestUsage(usage);
   } catch (ingestError) {
@@ -52,14 +59,17 @@ export async function recordUsage(usage: GenerationUsage) {
   }
 }
 
-export async function retryPendingUsageEvents({
-  orgId: onlyOrgId,
-  limit,
-}: {
-  orgId?: string;
-  /** Most events to attempt in this call; unlimited when omitted. */
-  limit?: number;
-} = {}) {
+export async function retryPendingUsageEvents(
+  {
+    orgId: onlyOrgId,
+    limit,
+  }: {
+    orgId?: string;
+    /** Most events to attempt in this call; unlimited when omitted. */
+    limit?: number;
+  } = {},
+  ingestUsage: IngestUsage = ingestWithPolar,
+) {
   let sent = 0;
   let failed = 0;
   let lastError: unknown;
