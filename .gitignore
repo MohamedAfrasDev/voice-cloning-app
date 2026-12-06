@@ -65,3 +65,6 @@ chatterbox_tts.py
 # Private planning notes (public repo)
 /docs/SECURITY_PLAN.md
 /docs/UI_PLAN.md
+
+# Coverage output from CI
+coverage.log

@@ -96,6 +96,69 @@ test("a workspace subscribes, then generates speech in place", async ({
         return events.map((e) => e.name);
       })
       .toEqual(["tts_generation"]);
+
+    // Open the generation on its own page and generate again from there.
+    const firstUrl = page.url();
+    await page.goto(firstUrl);
+    await expect(page.getByText("Voice preview")).toBeVisible();
+    const field = page.getByLabel("Text to convert to speech");
+    await expect(field).toHaveValue("Hello from the end to end test.");
+
+    await field.fill("A second take from the detail page.");
+    await page.getByRole("button", { name: "Generate Speech" }).click();
+
+    await expect(page).not.toHaveURL(firstUrl);
+    await expect(page).toHaveURL(/\/text-to-speech\/[^/]+$/);
+    await expect(
+      page.getByText("A second take from the detail page.").last(),
+    ).toBeVisible();
+
+    const all = (await (await fetch(`${SPEECH}/__test/requests`)).json()) as {
+      prompt: string;
+    }[];
+    expect(all.map((r) => r.prompt)).toEqual([
+      "Hello from the end to end test.",
+      "A second take from the detail page.",
+    ]);
+  } finally {
+    await voice.remove().catch(() => {});
+  }
+});
+
+test("an email already billed under another workspace cannot start checkout", async ({
+  page,
+}) => {
+  const user = newUser("duplicate");
+  const voice = await seedVoice(`Aaa E2E voice ${Date.now()}`);
+
+  try {
+    await fetch(`${POLAR}/__test/reset`, { method: "POST" });
+    // Polar already knows this email, under a different workspace.
+    await fetch(`${POLAR}/__test/customers`, {
+      method: "POST",
+      body: JSON.stringify({
+        external_id: "another-workspace",
+        email: user.email,
+      }),
+    });
+
+    await signUp(page, user);
+    await createWorkspace(page, user);
+
+    await page.goto("/text-to-speech");
+    await page
+      .getByLabel("Text to convert to speech")
+      .fill("Hello from the duplicate email test.");
+    await page.getByRole("button", { name: "Generate Speech" }).click();
+    await expect(page.getByText("Subscription required")).toBeVisible();
+
+    await page.getByRole("button", { name: "Subscribe" }).click();
+
+    // Explained in the app, instead of Polar failing with "already subscribed".
+    await expect(
+      page.getByText(/already billed under another workspace/),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/localhost:3100/);
   } finally {
     await voice.remove().catch(() => {});
   }

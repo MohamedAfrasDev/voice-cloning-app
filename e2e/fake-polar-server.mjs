@@ -91,6 +91,13 @@ http
     if (method === "GET" && path === "/__test/events") {
       return json(res, 200, events);
     }
+    // A customer that already exists, e.g. one billed under another workspace.
+    if (method === "POST" && path === "/__test/customers") {
+      const body = await readBody(req);
+      const customer = customerFor(body.external_id);
+      customer.email = body.email;
+      return json(res, 200, {});
+    }
     if (method === "POST" && path === "/__test/reset") {
       customers.clear();
       checkouts.clear();
