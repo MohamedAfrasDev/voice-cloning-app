@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTRPC } from "@/trpc/client";
-import { AUDIT_ACTION_VALUES } from "@/lib/audit";
+import { AUDIT_ACTION_VALUES } from "@/lib/audit-actions";
 import { AUDIT_LABELS, auditDetail, auditLabel } from "@/lib/audit-labels";
 
 const ALL = "all";

@@ -1,28 +1,15 @@
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
+import type { AuditAction } from "@/lib/audit-actions";
+
+// Server code reaches the action list through here; the browser imports it
+// from audit-actions directly.
+export { AUDIT_ACTIONS, AUDIT_ACTION_VALUES } from "@/lib/audit-actions";
+export type { AuditAction } from "@/lib/audit-actions";
 
 // The audit log is append-only: this file is the only writer and it only
 // inserts. Nothing here updates or deletes an event. Rows leave only when their
 // workspace is deleted, or through the retention job.
-
-/** Everything the log records. A new action must be added here first. */
-export const AUDIT_ACTIONS = {
-  memberAdded: "member.added",
-  memberRemoved: "member.removed",
-  memberRoleChanged: "member.role_changed",
-  invitationCreated: "invitation.created",
-  voiceCreated: "voice.created",
-  voiceDeleted: "voice.deleted",
-  generationDeleted: "generation.deleted",
-  checkoutStarted: "billing.checkout_started",
-  portalOpened: "billing.portal_opened",
-} as const;
-
-export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
-
-export const AUDIT_ACTION_VALUES = Object.values(
-  AUDIT_ACTIONS,
-) as AuditAction[];
 
 export interface AuditInput {
   orgId: string;

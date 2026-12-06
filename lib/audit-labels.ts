@@ -1,4 +1,4 @@
-import { AUDIT_ACTIONS, type AuditAction } from "./audit";
+import { AUDIT_ACTIONS, type AuditAction } from "./audit-actions";
 
 /** What each action is called in the activity page. */
 export const AUDIT_LABELS: Record<AuditAction, string> = {

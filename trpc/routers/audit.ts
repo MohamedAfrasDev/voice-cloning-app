@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AUDIT_ACTION_VALUES } from "@/lib/audit";
+import { AUDIT_ACTION_VALUES } from "@/lib/audit-actions";
 import { listAuditEvents } from "@/lib/audit-read";
 import { createTRPCRouter, orgAdminProcedure } from "../init";
 

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import type { AuditAction } from "@/lib/audit";
+import type { AuditAction } from "@/lib/audit-actions";
 
 export const AUDIT_PAGE_SIZE = 25;
 
