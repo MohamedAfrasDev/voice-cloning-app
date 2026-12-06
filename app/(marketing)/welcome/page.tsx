@@ -681,10 +681,22 @@ export default function WelcomePage() {
             </a>
           </FooterColumn>
         </div>
-        <div className="border-t">
-          <p className="mx-auto w-full max-w-6xl px-6 py-5 text-xs text-muted-foreground">
+        <div className="border-t flex justify-between items-center">
+          <p className="mx-auto w-full max-w-6xl px-6 py-5 text-sm text-muted-foreground">
             Built with Next.js, tRPC, Postgres and Chatterbox.
           </p>
+
+          <span className="px-5 text-sm">
+            Architected by{" "}
+            <a
+              href="https://afras.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary"
+            >
+              Mohamed Afras
+            </a>
+          </span>
         </div>
       </footer>
     </div>
