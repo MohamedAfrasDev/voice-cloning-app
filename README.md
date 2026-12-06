@@ -43,14 +43,15 @@ Built as a full-stack portfolio project, with an emphasis on the unglamorous par
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|tRPC / REST| N[Next.js 16 app]
-  B -->|presigned PUT| R[(Cloudflare R2)]
-  N --> P[(Postgres)]
-  N -->|signed URLs| R
+  B[Browser] -->|tRPC / REST| N[Next.js 16 app on Vercel]
+  B -.->|presigned PUT, voice samples| R[(Cloudflare R2)]
+  N --> P[(Postgres on Neon)]
+  N <-->|samples and audio| R
   N -->|x-api-key| M[Chatterbox TTS on Modal GPU]
-  M --> R
-  N -->|usage events| L[Polar]
+  N <-->|subscription check, usage events| L[Polar]
+  N -->|verification and reset mail| E[Resend]
   N -.->|scrubbed errors| S[Sentry]
+  G[GitHub Actions schedule] -->|Bearer CRON_SECRET| N
 ```
 
 | Layer | Choice |
@@ -64,6 +65,72 @@ flowchart LR
 | Billing | Polar (subscription plus metered usage) |
 | UI | Tailwind CSS 4, shadcn/ui on Base UI, WaveSurfer.js |
 | Monitoring | Sentry with query-string and body scrubbing |
+
+### Request flows
+
+**Generating speech.** The checks run cheapest first, the slow work happens after the response, and the browser catches up by polling.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as App (tRPC)
+  participant D as Postgres
+  participant L as Polar
+  participant M as Modal (Chatterbox)
+  participant R as R2
+  B->>A: generations.create(text, voice, style)
+  A->>D: re-check membership in the active workspace
+  A->>D: per-workspace request limit (atomic upsert)
+  A->>L: active subscription? (refuse if unreachable)
+  A->>D: voice lookup, daily and site-wide quotas
+  A->>D: insert generation as PENDING
+  A-->>B: generation id, at once
+  Note over A: after() runs the job
+  A->>D: claim PENDING to PROCESSING (conditional update)
+  A->>M: render audio, voice sample read from R2
+  M-->>A: audio
+  A->>R: store under the workspace prefix
+  A->>D: mark COMPLETED
+  A->>L: usage event, keyed by generation id (saved and replayed on failure)
+  loop every 1.5 s
+    B->>A: generations.getById
+  end
+  B->>A: GET /api/audio/id (workspace re-checked)
+  A->>R: signed read
+  A-->>B: audio with nosniff headers
+```
+
+A failure at any step marks the generation FAILED with a message that is safe to show, refunds its quota, and reports the cause to Sentry. A scheduled sweep fails and refunds anything still unfinished after 10 minutes.
+
+**Cloning a voice.** The sample never passes through the app server on the way in.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as App
+  participant R as R2
+  participant D as Postgres
+  B->>A: request an upload address (consent confirmed)
+  A->>A: membership and creation limits
+  A-->>B: presigned PUT, signature includes the exact size
+  B->>R: upload the sample directly
+  B->>A: POST /api/voices/create
+  A->>R: read the object back
+  A->>A: identify format from bytes, check duration of at least 10 s
+  A->>D: voice row with consent (who, when, terms version)
+  A->>R: store under the workspace prefix
+  Note over A,R: any later failure removes both the file and the record
+```
+
+**Scheduled work.** GitHub Actions is the scheduler, because Vercel's Hobby plan only allows a daily cron.
+
+| When | What |
+|---|---|
+| Every 30 minutes | Replay usage events that failed to reach Polar, and fail generations unfinished after 10 minutes, refunding their quota |
+| Every day | Retention: generations and their audio after 90 days, audit events after 12 months, expired sessions, sign-in codes and rate-limit rows |
+| Always | Sentry with bodies, cookies and query strings stripped, an append-only audit log, and a public `/api/health` for the uptime monitor |
+
+The same flows, with the same steps, are on the landing page under Architecture.
 
 ## Design decisions
 
