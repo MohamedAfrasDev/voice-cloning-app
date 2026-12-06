@@ -114,7 +114,7 @@ Every pull request runs lint, typecheck, unit tests and a production build, plus
 
 ## Status and known gaps
 
-This is a portfolio project, not a hardened production service. Not yet implemented: MFA, automatic retention periods and an audit log. Auth rate limits (Better Auth's) are held in memory, so on serverless they apply per instance. The tRPC authorization middleware is only tested indirectly, through the membership check it calls. Fixed-window rate limits allow short bursts at window edges.
+This is a portfolio project, not a hardened production service. Not yet implemented: MFA, automatic retention periods and an audit log. Fixed-window rate limits allow short bursts at window edges.
 
 ## License
 
