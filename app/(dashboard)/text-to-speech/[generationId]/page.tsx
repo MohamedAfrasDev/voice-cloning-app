@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import Loading from "../loading";
+import TextToSpeechLayout from "../components/text-to-speech-layout";
 import TextToSpeechDetailView from "../components/text-to-speech-detail-view";
 
 export default function TextToSpeechDetailPage({
@@ -8,10 +9,13 @@ export default function TextToSpeechDetailPage({
 }: {
   params: Promise<{ generationId: string }>;
 }) {
+  // The layout (header) is outside Suspense so it shows while data loads.
   return (
-    <Suspense fallback={<Loading />}>
-      <DetailContent params={params} />
-    </Suspense>
+    <TextToSpeechLayout>
+      <Suspense fallback={<Loading />}>
+        <DetailContent params={params} />
+      </Suspense>
+    </TextToSpeechLayout>
   );
 }
 
@@ -29,7 +33,11 @@ async function DetailContent({
 
   return (
     <HydrateClient>
-      <TextToSpeechDetailView generationId={generationId} />
+      {/* Keyed so opening another generation resets the shown preview. */}
+      <TextToSpeechDetailView
+        key={generationId}
+        generationId={generationId}
+      />
     </HydrateClient>
   );
 }

@@ -12,10 +12,13 @@ export default function TexttoSpeechPage({
 }: {
   searchParams: Promise<{ text?: string; voiceId?: string }>;
 }) {
+  // The layout (header) is outside Suspense so it shows while data loads.
   return (
-    <Suspense fallback={<Loading />}>
-      <TextToSpeechContent searchParams={searchParams} />
-    </Suspense>
+    <TextToSpeechLayout>
+      <Suspense fallback={<Loading />}>
+        <TextToSpeechContent searchParams={searchParams} />
+      </Suspense>
+    </TextToSpeechLayout>
   );
 }
 
@@ -31,9 +34,7 @@ async function TextToSpeechContent({
 
   return (
     <HydrateClient>
-      <TextToSpeechLayout>
-        <TextToSpeechView initialValues={{ text, voiceId }} />
-      </TextToSpeechLayout>
+      <TextToSpeechView initialValues={{ text, voiceId }} />
     </HydrateClient>
   );
 }
