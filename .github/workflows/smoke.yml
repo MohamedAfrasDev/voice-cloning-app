@@ -1,69 +1,64 @@
 name: Deploy smoke test
 
-# Runs when Vercel finishes a deployment, and checks that the new deploy
-# answers. A broken deploy shows up here before anyone visits it.
+# Runs when Vercel reports that the newest commit on main is deployed, and
+# checks that the live site answers. Vercel doesn't create GitHub deployment
+# records for this repository, so this listens for its commit status instead.
+# Previews aren't checked: their addresses aren't in that status.
 
 on:
-  deployment_status
+  status
 
 permissions: {}
 
+concurrency:
+  group: smoke
+  cancel-in-progress: true
+
 jobs:
   smoke:
-    name: Check the deployed site
-    if: github.event.deployment_status.state == 'success'
+    name: Check the live site
+    # Only a finished Vercel deploy of the head of main.
+    if: >-
+      github.event.context == 'Vercel' &&
+      github.event.state == 'success' &&
+      github.event.sha == github.sha &&
+      contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Request the key pages
         env:
-          SITE: ${{ github.event.deployment_status.environment_url }}
-          ENVIRONMENT: ${{ github.event.deployment.environment }}
-          # Only needed when Vercel's deployment protection covers previews.
-          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          SITE: ${{ secrets.APP_URL }}
         run: |
           if [ -z "$SITE" ]; then
-            echo "::notice::The deployment has no URL; nothing to check."
+            echo "::notice::APP_URL is not set; nothing to check."
             exit 0
           fi
+          SITE="${SITE%/}"
 
           failed=0
 
           check() {
             path="$1"
-            required="$2"
             status=000
-            for attempt in 1 2 3 4 5; do
-              status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
-                ${BYPASS:+-H "x-vercel-protection-bypass: $BYPASS"} \
-                "$SITE$path")
+            # A fresh deploy can take a moment to start answering.
+            for attempt in 1 2 3 4 5 6; do
+              status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$path")
               [ "$status" = "200" ] && break
-              sleep 6
+              sleep 10
             done
 
             echo "$path -> $status"
 
-            if [ "$status" = "401" ] || [ "$status" = "403" ]; then
-              echo "::warning::$path is behind Vercel deployment protection. Add the VERCEL_AUTOMATION_BYPASS_SECRET repository secret to check previews."
-            elif [ "$status" != "200" ]; then
-              if [ "$required" = "yes" ]; then
-                echo "::error::$path answered $status"
-                failed=1
-              else
-                echo "::warning::$path answered $status"
-              fi
+            if [ "$status" != "200" ]; then
+              echo "::error::$path answered $status"
+              failed=1
             fi
           }
 
-          # Pages everyone sees must always load.
-          check /welcome yes
-          check /sign-in yes
-          # The health check needs the database. A preview may not have one
-          # configured, so it only fails the check for production.
-          if [ "$ENVIRONMENT" = "Production" ]; then
-            check /api/health yes
-          else
-            check /api/health no
-          fi
+          check /welcome
+          check /sign-in
+          # Needs the database, so it also proves the deploy can reach it.
+          check /api/health
 
           exit $failed
