@@ -44,3 +44,19 @@ export async function consumeRateLimit(
 
   return rows.length > 0;
 }
+
+/**
+ * Gives back what `consumeRateLimit` counted, for work that never happened.
+ * Never goes below zero, and does nothing once the window has already ended.
+ */
+export async function refundRateLimit(
+  { name }: RateLimit,
+  subject: string,
+  cost = 1,
+) {
+  await prisma.$executeRaw`
+    UPDATE "RateLimitBucket"
+    SET "count" = GREATEST("count" - ${cost}::int, 0)
+    WHERE "key" = ${`${name}:${subject}`} AND "expiresAt" > now()
+  `;
+}

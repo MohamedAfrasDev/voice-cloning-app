@@ -120,6 +120,33 @@ test("a workspace subscribes, then generates speech in place", async ({
       "Hello from the end to end test.",
       "A second take from the detail page.",
     ]);
+
+    // A slow model: the form answers at once and the preview says so, then the
+    // result replaces it without any reload.
+    await fetch(`${SPEECH}/__test/delay`, {
+      method: "POST",
+      body: JSON.stringify({ ms: 3000 }),
+    });
+    try {
+      await page
+        .getByLabel("Text to convert to speech")
+        .fill("A slow one that takes a few seconds.");
+      await page.getByRole("button", { name: "Generate Speech" }).click();
+
+      await expect(page.getByText("Generating your audio")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Generate Speech" }),
+      ).toBeEnabled();
+      await expect(page.getByText("Voice preview")).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(page.getByText("Generating your audio")).toBeHidden();
+    } finally {
+      await fetch(`${SPEECH}/__test/delay`, {
+        method: "POST",
+        body: JSON.stringify({ ms: 0 }),
+      });
+    }
   } finally {
     await voice.remove().catch(() => {});
   }

@@ -35,6 +35,6 @@ test.describe("billing retry endpoint", () => {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual({ sent: 0, failed: 0 });
+    expect(await response.json()).toEqual({ sent: 0, failed: 0, expired: 0 });
   });
 });

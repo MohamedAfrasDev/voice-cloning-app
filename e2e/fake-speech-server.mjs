@@ -27,6 +27,8 @@ function silentWav(seconds = 0.5) {
 }
 
 const generated = [];
+// How long the model takes to answer; tests raise it to see the waiting state.
+let delayMs = 0;
 
 http
   .createServer(async (req, res) => {
@@ -36,8 +38,18 @@ http
       let raw = "";
       for await (const chunk of req) raw += chunk;
       generated.push(JSON.parse(raw));
+      if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
       res.writeHead(200, { "content-type": "audio/wav" });
       res.end(silentWav());
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/__test/delay") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      delayMs = Number(JSON.parse(raw).ms) || 0;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end("{}");
       return;
     }
 

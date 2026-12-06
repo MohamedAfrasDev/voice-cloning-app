@@ -4,6 +4,10 @@ import { createTRPCContext } from "../../../../trpc/init";
 import { appRouter } from "@/trpc/routers/_apps";
 import { MAX_TRPC_BATCH_SIZE } from "@/lib/limits";
 
+// Generation runs after the response, within this limit. Rejected requests
+// and polling answer in milliseconds.
+export const maxDuration = 300;
+
 const handler = (req: Request) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",
