@@ -6,6 +6,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { chatterbox } from "@/lib/chatterbox-client";
 import { deleteAudio, uploadAudio } from "@/lib/r2";
+import { AUDIT_ACTIONS } from "@/lib/audit";
 import { recordUsage } from "@/lib/usage-events";
 import { after } from "next/server";
 import { hasActiveSubscription } from "@/lib/billing";
@@ -61,6 +62,11 @@ export const generationsRouter = createTRPCRouter({
       }
 
       await prisma.generation.delete({ where: { id: generation.id } });
+      await ctx.audit({
+        action: AUDIT_ACTIONS.generationDeleted,
+        targetType: "generation",
+        targetId: generation.id,
+      });
 
       if (generation.r2ObjectKey) {
         // Best-effort cleanup: the DB row is already gone.

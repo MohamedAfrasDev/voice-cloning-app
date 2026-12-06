@@ -84,6 +84,7 @@ model Organization {
   invitations Invitation[]
   voices      Voice[]
   generations Generation[]
+  auditEvents AuditEvent[]
 
   @@unique([slug])
   @@map("organization")
@@ -237,4 +238,29 @@ model RateLimit {
   lastRequest BigInt
 
   @@map("rateLimit")
+}
+
+// Who did what in a workspace. Append-only: the app only ever inserts rows (see
+// lib/audit.ts); they leave only when the workspace is deleted or by the
+// retention job. No message text, audio or secrets go in `metadata`.
+model AuditEvent {
+  id String @id @default(cuid())
+
+  orgId        String
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  // The user's id, kept as plain text so the entry outlives their account.
+  // Null when the action wasn't taken by a signed-in person.
+  actorUserId String?
+
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ip         String?
+
+  createdAt DateTime @default(now())
+
+  @@index([orgId, createdAt(sort: Desc)])
+  @@index([orgId, action, createdAt(sort: Desc)])
 }
