@@ -30,7 +30,7 @@ function position({
 export function StudioPreview() {
   return (
     <div aria-hidden className="w-full max-w-2xl select-none">
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-muted-foreground/10 bg-card shadow-lg shadow-muted-foreground/5">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-medium">Text to speech</p>
           <span className="inline-flex items-center gap-1.5 text-xs text-success">
