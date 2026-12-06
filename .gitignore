@@ -61,3 +61,7 @@ chatterbox_tts.py
 # playwright
 /test-results/
 /playwright-report/
+
+# Private planning notes (public repo)
+/docs/SECURITY_PLAN.md
+/docs/UI_PLAN.md

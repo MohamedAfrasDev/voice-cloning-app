@@ -13,20 +13,53 @@ const css = readFileSync(
   "utf8",
 );
 
+type Rgb = number[];
+type Token = { rgb: Rgb; alpha: number };
+
+// OKLCH -> sRGB (0-255), via OKLab and linear sRGB.
+function oklch(l: number, c: number, hue: number): Rgb {
+  const h = (hue * Math.PI) / 180;
+  const a = c * Math.cos(h);
+  const b = c * Math.sin(h);
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const linear = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+  return linear.map((v) => {
+    const x = Math.min(1, Math.max(0, v));
+    const g = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+    return g * 255;
+  });
+}
+
+// Reads `oklch(L C H)` and `oklch(L C H / A)`; L and A may be percentages.
+function parseColor(value: string): Token | null {
+  const m = value.match(
+    /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/,
+  );
+  if (!m) return null;
+  const num = (v: string) => (v.endsWith("%") ? parseFloat(v) / 100 : +v);
+  return {
+    rgb: oklch(num(m[1]), +m[2], +m[3]),
+    alpha: m[4] ? num(m[4]) : 1,
+  };
+}
+
 function tokens(selector: ":root" | ".dark") {
   const body = css.split(`\n${selector} {`)[1]?.split("}")[0];
   assert.ok(body, `missing ${selector} block`);
-  return Object.fromEntries(
-    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [
-      m[1],
-      m[2],
-    ]),
-  );
+  const result: Record<string, Token> = {};
+  for (const m of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+    const token = parseColor(m[2].trim());
+    if (token) result[m[1]] = token;
+  }
+  return result;
 }
 
-type Rgb = number[];
-const rgb = (hex: string): Rgb =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (top: Rgb, bottom: Rgb, alpha: number): Rgb =>
   top.map((v, i) => v * alpha + bottom[i] * (1 - alpha));
 function luminance(color: Rgb) {
@@ -66,8 +99,11 @@ for (const [name, selector, tint] of [
     const t = tokens(selector);
     const color = (token: string) => {
       assert.ok(t[token], `missing --${token}`);
-      return rgb(t[token]);
+      return t[token].rgb;
     };
+    // A translucent token is judged as it appears: over the surface behind it.
+    const shown = (token: string, surface: Rgb) =>
+      mix(color(token), surface, t[token].alpha);
     const check = (label: string, fg: Rgb, bg: Rgb, min: number) => {
       const ratio = contrast(fg, bg);
       assert.ok(ratio >= min, `${label}: ${ratio.toFixed(2)} < ${min}`);
@@ -75,7 +111,7 @@ for (const [name, selector, tint] of [
 
     for (const [fg, backgrounds, min] of PAIRS) {
       for (const bg of backgrounds) {
-        check(`${fg} on ${bg}`, color(fg), color(bg), min);
+        check(`${fg} on ${bg}`, shown(fg, color(bg)), color(bg), min);
       }
     }
     // Tinted fills used by destructive buttons and the active nav item.
