@@ -33,9 +33,11 @@ async function cleanUpOrganization(orgId: string) {
  * response to get ahead of, so it waits instead.
  */
 async function sendInBackground(email: Email) {
-  const task = sendEmail(email).catch((err) =>
-    Sentry.captureException(err, { tags: { area: "email" } }),
-  );
+  const task = sendEmail(email).catch((err) => {
+    // Also in the host's logs: the message carries the provider's status.
+    console.error(`[email] ${err instanceof Error ? err.message : err}`);
+    Sentry.captureException(err, { tags: { area: "email" } });
+  });
 
   try {
     after(task);

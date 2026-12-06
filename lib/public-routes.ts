@@ -8,6 +8,8 @@ const PUBLIC_PATHS = [
   "/terms",
   "/privacy",
   "/api/auth",
+  // For uptime monitors; reports only whether the database answers.
+  "/api/health",
   // Scheduled jobs carry no session; each route checks its own shared secret.
   "/api/cron",
   "/monitoring",

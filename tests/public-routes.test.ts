@@ -13,6 +13,7 @@ test("sign-in, legal pages and the auth API are public", () => {
     "/welcome",
     "/api/auth/sign-in/email",
     "/api/cron/retry-usage",
+    "/api/health",
     "/monitoring",
   ]) {
     assert.ok(isPublicPath(path), path);
