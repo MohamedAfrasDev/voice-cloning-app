@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { organization } from "better-auth/plugins";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/db/prisma";
+import { onlyOrganizationId } from "@/lib/auth/default-organization";
 import { planAccountDeletion } from "@/lib/data-deletion";
 import { isEmailConfigured, sendEmail, type Email } from "@/lib/email";
 import { passwordResetEmail, verificationEmail } from "@/lib/email-templates";
@@ -69,6 +70,28 @@ export const auth = betterAuth({
       autoSignInAfterVerification: true,
     },
   }),
+  databaseHooks: {
+    session: {
+      create: {
+        // Someone with a single workspace goes straight into it. Anyone else
+        // still sees the picker, and a failed lookup falls back to it too.
+        before: async (session) => {
+          if (session.activeOrganizationId) return;
+
+          try {
+            const activeOrganizationId = await onlyOrganizationId(
+              session.userId,
+            );
+            if (activeOrganizationId) {
+              return { data: { ...session, activeOrganizationId } };
+            }
+          } catch (err) {
+            Sentry.captureException(err, { tags: { area: "default-workspace" } });
+          }
+        },
+      },
+    },
+  },
   rateLimit: {
     customRules: {
       // Each call can send an email, so keep them from being used to flood one.
