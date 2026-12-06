@@ -9,9 +9,7 @@ test("an owner can open the activity page and export it", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("link", { name: "View activity" }).click();
   await expect(page).toHaveURL(/\/settings\/activity$/);
-  await expect(
-    page.getByRole("button", { name: /Filter by action/ }),
-  ).toBeVisible();
+  await expect(page.getByLabel("Filter by action")).toBeVisible();
   await expect(page.getByRole("link", { name: "Export CSV" })).toBeVisible();
 
   const csv = await page.request.get("/api/audit/export");
