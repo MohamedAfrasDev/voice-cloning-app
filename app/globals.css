@@ -103,9 +103,9 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.17 0.016 254);
+  --background: oklch(16.842% 0.00002 271.152);
   --foreground: oklch(0.96 0.006 254);
-  --card: oklch(0.21 0.018 254);
+  --card: oklch(21.211% 0.00503 248.179);
   --card-foreground: oklch(0.96 0.006 254);
   --popover: oklch(0.23 0.02 254);
   --popover-foreground: oklch(0.96 0.006 254);

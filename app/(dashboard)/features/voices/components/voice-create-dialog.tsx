@@ -87,8 +87,8 @@ const VoiceCreateDialog = ({
         <DialogTrigger render={<div>{children}</div>}></DialogTrigger>
       )}
 
-      <DialogContent className="flex flex-col overflow-hidden px-0 short:overflow-y-auto">
-        <DialogHeader className="px-4">
+      <DialogContent className="flex flex-col min-w-[calc(100vw-20rem)] overflow-hidden px-0 short:overflow-y-auto">
+        <DialogHeader className="px-7 pt-2">
           <DialogTitle>Create custom voices</DialogTitle>
           <DialogDescription>
             Upload or record an audio sample to add a new voice to your library

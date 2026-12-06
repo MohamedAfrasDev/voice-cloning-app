@@ -73,7 +73,9 @@ const voiceCreateFormSchema = z.object({
   category: z.string().min(1, "A category is required"),
   language: z.string().min(1, "A language is required"),
   description: z.string(),
-  consent: z.boolean().refine((v) => v, "Confirm you have permission to clone this voice"),
+  consent: z
+    .boolean()
+    .refine((v) => v, "Confirm you have permission to clone this voice"),
 });
 
 function FileDropzone({
@@ -314,7 +316,10 @@ export function VoiceCreateForm({
         e.preventDefault();
         form.handleSubmit();
       }}
-      className={cn("flex flex-col", scrollable ? "min-h-0 flex-1 gap-2 short:flex-none" : "gap-6")}
+      className={cn(
+        "flex flex-col px-2",
+        scrollable ? "min-h-0 flex-1 gap-2 short:flex-none" : "gap-6",
+      )}
     >
       <div
         className={cn(
